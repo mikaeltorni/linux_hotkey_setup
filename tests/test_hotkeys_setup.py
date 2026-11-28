@@ -20,6 +20,8 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import pytest
+
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 SUPPORT = ROOT_DIR / ".installer-support"
@@ -700,3 +702,69 @@ if __name__ == "__main__":
             failed += 1
             print(f"  FAIL: {test_fn.__doc__} - {exc}")
     raise SystemExit(failed)
+
+
+@pytest.mark.parametrize("desktop_pointer", ["", "/dev/input/event77|Desktop Mouse"])
+def test_public_tiler_installer_discovers_target_pointer(tmp_path, desktop_pointer):
+    """Install the pointer hook only for devices discoverable by the desktop user.
+
+    Parameters: tmp_path - isolated installer home and tools; desktop_pointer -
+        simulated accessible pointer listing or an empty result.
+    Returns: None.
+    """
+    print(f"tmp_path={tmp_path}, desktop_pointer={desktop_pointer}")
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    target_home = tmp_path / "desktop"
+    target_home.mkdir()
+    native = tools / "lhs-tools"
+    calls = tmp_path / "pointer-probe"
+    for name, body in {
+        "lhs-tools": r'''[[ "$*" == list-pointers ]] || exit 98
+printf '%s\n' "$USER" >> "$TEST_PROBE_CALLS"
+if [[ "$USER" == fixture-desktop ]]; then
+    [[ -z "$TEST_DESKTOP_POINTER" ]] || printf '%s\n' "$TEST_DESKTOP_POINTER"
+else
+    printf '%s\n' "/dev/input/event66|Admin Only"
+fi
+''',
+        "id": r'''case "$*" in
+    -un) printf 'fixture-admin\n' ;;
+    -u|-u\ *) printf '1000\n' ;;
+    *) exec /usr/bin/id "$@" ;;
+esac
+''',
+        "getent": 'printf "fixture-desktop:x:1000:1000::%s:/bin/bash\\n" "$TEST_TARGET_HOME"',
+        "sudo": '''
+[[ "$1 $2 $3" == "-H -u fixture-desktop" ]] || exit 97
+shift 3
+exec "$@"
+''',
+        "systemctl": "exit 0",
+        "gsettings": "exit 1",
+        "xdotool": "exit 96",
+    }.items():
+        script = tools / name
+        script.write_text(f"#!/bin/bash\n{body}\n")
+        script.chmod(0o755)
+    env = dict(
+        os.environ, HOME=str(tmp_path), USER="fixture-admin", SUDO_USER="fixture-desktop",
+        PATH=f"{tools}:/usr/bin:/bin", LHS_BIN=str(native),
+        TEST_TARGET_HOME=str(target_home), TEST_PROBE_CALLS=str(calls),
+        TEST_DESKTOP_POINTER=desktop_pointer, XDG_STATE_HOME=str(target_home / "state"),
+        XDG_CACHE_HOME=str(target_home / "cache"), INSTALLER_NO_REBOOT="1",
+        ISC_HOTKEY_INTERACTIVE="0", SELECTED_INPUT_DEVICE="",
+    )
+    result = subprocess.run(
+        ["bash", str(ROOT_DIR / "install.sh"), "--select", "window_placement_tiling"],
+        env=env, text=True, capture_output=True, timeout=15,
+    )
+    assert result.returncode == 0, (result.stdout, result.stderr)
+    assert calls.read_text().splitlines() == ["fixture-desktop"], (result.stdout, result.stderr)
+    service = target_home / ".config/systemd/user/window-placement-tiling.service"
+    if desktop_pointer:
+        assert "Environment=CTRL_BACK_TILE_DEVICE=/dev/input/event77\n" in service.read_text()
+    else:
+        assert not service.exists()
+        assert "input permissions" in result.stdout
+    print(None)

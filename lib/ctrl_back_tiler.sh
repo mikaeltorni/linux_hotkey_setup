@@ -7,18 +7,23 @@
 # reload_systemd_daemon(), and enable_systemd_service(), and the shared
 # isc_capture_hotkey engine for the configurable trigger.
 
-# select_input_device — Detect pointing devices that expose a back button and
-# choose one for the Ctrl+Back tiler. Uses `lhs-tools list-pointers`. Prompts
-# interactively; auto-selects the first device in non-interactive runs. Exports
-# SELECTED_INPUT_DEVICE and SELECTED_INPUT_DEVICE_NAME. Takes no arguments.
-# Returns non-zero when no eligible device is found so the caller can skip the
-# tiler service.
+# Select a Back-button pointing device readable by the desktop user.
+# Parameters: none; TARGET_USER is the account that runs the tiler service.
+# Returns: zero and sets the selected device variables, or one when unavailable.
 select_input_device() {
-  msg "Detecting pointing devices with back buttons"
+  printf 'parameters=none\n' >&2
+  msg "Detecting pointing devices with back buttons for $TARGET_USER"
   local device_list
-  device_list="$(lhs_bin list-pointers 2>/dev/null || true)"
+  if [ "$(id -un)" = "$TARGET_USER" ]; then
+    device_list="$(lhs_bin list-pointers 2>/dev/null)" || device_list=""
+  elif ensure_lhs_bin; then
+    device_list="$(run_as_target "$LHS_BIN" list-pointers 2>/dev/null)" || device_list=""
+  else
+    device_list=""
+  fi
   if [ -z "$device_list" ]; then
-    msg "No pointing devices with back buttons detected; tiler service will be skipped."
+    msg "No Back-button pointing device is accessible to $TARGET_USER; check input permissions. The tiler service will be skipped."
+    printf '1\n' >&2
     return 1
   fi
   if [ ! -t 0 ]; then
@@ -27,6 +32,7 @@ select_input_device() {
     SELECTED_INPUT_DEVICE="${default_selected%%|*}"
     SELECTED_INPUT_DEVICE_NAME="${default_selected##*|}"
     msg "Non-interactive mode detected; auto-selecting: $SELECTED_INPUT_DEVICE_NAME ($SELECTED_INPUT_DEVICE)"
+    printf '0\n' >&2
     return 0
   fi
 
@@ -43,6 +49,7 @@ select_input_device() {
     SELECTED_INPUT_DEVICE="${selected%%|*}"
     SELECTED_INPUT_DEVICE_NAME="${selected##*|}"
     msg "Selected: $SELECTED_INPUT_DEVICE_NAME ($SELECTED_INPUT_DEVICE)"
+    printf '0\n' >&2
     return 0
   fi
   local fallback_selected
@@ -50,6 +57,8 @@ select_input_device() {
   SELECTED_INPUT_DEVICE="${fallback_selected%%|*}"
   SELECTED_INPUT_DEVICE_NAME="${fallback_selected##*|}"
   msg "No valid selection; using first detected: $SELECTED_INPUT_DEVICE_NAME"
+  printf '0\n' >&2
+  return 0
 }
 
 # Default modifier + mouse button that trigger window placement tiling.
