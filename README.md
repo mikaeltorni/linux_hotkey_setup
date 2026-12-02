@@ -1,5 +1,9 @@
 # Ubuntu Hotkeys Setup — Configurable GNOME keyboard shortcuts
 
+This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
+
+The `window_placement_tiling` component uses the D-Bus tiling interface from the Monitor Window Hotkeys extension. The Mt_stack workstation installer reuses the installed extension or applies its installer first. [Linux Monitor Window Hotkeys](https://github.com/mikaeltorni/linux_monitor_window_hotkeys)
+
 Ubuntu Hotkeys Setup is a configurable GNOME keyboard shortcuts installer for users who want
 custom screenshot, numbered workspace, and window placement bindings.
 
