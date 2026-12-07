@@ -3,10 +3,10 @@
 #
 # Preference order:
 #   1. Local cargo/rustc (PATH or ~/.cargo/bin) — always run incremental
-#      `cargo build --release` then install into dist/lhs-tools.
+#      `cargo build --release --locked` then install into dist/lhs-tools.
 #   2. Existing fresh dist/lhs-tools only when cargo is unavailable and sources
 #      are not newer than the binary (offline / no-toolchain fallback).
-#   3. Docker/Podman rust:1-bookworm image when cargo is missing.
+#   3. Docker/Podman rust:1.99.1-bookworm image when cargo is missing.
 #
 # Usage:
 #   bash scripts/build_lhs_tools.sh           # build into dist/lhs-tools
@@ -20,7 +20,7 @@ DIST_DIR="$REPO_ROOT/dist"
 DIST_BIN="$DIST_DIR/lhs-tools"
 TARGET_BIN="$REPO_ROOT/target/release/lhs-tools"
 PRINT_ONLY=0
-RUST_IMAGE="${LHS_RUST_IMAGE:-rust:1-bookworm}"
+RUST_IMAGE="${LHS_RUST_IMAGE:-rust:1.99.1-bookworm}"
 
 log() { printf '[build_lhs_tools] %s\n' "$*" >&2; }
 
@@ -103,7 +103,7 @@ build_with_cargo() {
   log "Building with local cargo…"
   (
     cd "$REPO_ROOT"
-    cargo build --release --bin lhs-tools
+    cargo build --release --locked --bin lhs-tools
   )
   mkdir -p "$DIST_DIR"
   install -m 0755 "$TARGET_BIN" "$DIST_BIN"
@@ -134,7 +134,7 @@ build_with_container() {
     -v "$REPO_ROOT:/src:rw" \
     -w /src \
     "$RUST_IMAGE" \
-    cargo build --release --bin lhs-tools
+    cargo build --release --locked --bin lhs-tools
   install -m 0755 "$TARGET_BIN" "$DIST_BIN"
 }
 
