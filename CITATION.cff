@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: If you use Ubuntu Hotkeys Setup, please cite this repository.
+title: Ubuntu Hotkeys Setup
+type: software
+authors:
+- given-names: Mikael
+  family-names: Törni
+repository-code: https://github.com/mikaeltorni/linux_hotkey_setup
+license: MIT
+abstract: Ubuntu Hotkeys Setup is a configurable GNOME keyboard shortcuts installer for users who want custom screenshot,
+  numbered workspace, and window placement bindings.
+keywords:
+- gnome
+- keyboard-shortcuts
+- workspace-switching
