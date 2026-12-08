@@ -17,8 +17,17 @@ custom screenshot, numbered workspace, and window placement bindings.
 
 Run inside the target user's GNOME desktop session. The screenshot component changes the current desktop binding.
 
+Clone the repository and list its installer components:
+
 ```bash
+git clone https://github.com/mikaeltorni/linux_hotkey_setup.git
+cd linux_hotkey_setup
 bash install.sh --list-components
+```
+
+Apply the selected components in the target GNOME session and check the result:
+
+```bash
 bash install.sh --select screenshot
 bash install.sh --detect
 ```
@@ -151,17 +160,14 @@ Keep hotkey values single-sourced. Installer-owned GNOME system bindings belong 
 
 ## Setup-chain membership
 
-This repository is cloned and run by the master installer
-(`installation_scripts/install.sh`). Membership and order live in
-`installation_scripts/scripts/repository_manifest.sh`; the dependency map is
-`installation_scripts/DEPENDENCIES.md`.
+[MT Stack](https://github.com/mikaeltorni/mt_stack) lists this owner in its
+[public installer manifest](https://github.com/mikaeltorni/mt_stack/blob/master/repositories.json).
+Select it in the hub or run the component installer from this checkout.
 
 ## Component selection
 
-This repository's `install.sh` participates in the shared installer
-component menu (see the `installation_scripts`
-master installer). Run standalone, it offers an interactive submenu on a
-terminal; the master installer drives it non-interactively.
+Run this repository's `install.sh` directly for an interactive component
+menu. MT Stack can pass component selections to the same installer.
 
 ```bash
 bash install.sh                 # interactive component selection (TTY), else defaults
