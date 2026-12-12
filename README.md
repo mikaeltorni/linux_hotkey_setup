@@ -129,6 +129,51 @@ pointer-driven move/resize (`linux_hotkey_window_tools`) are standalone,
 directly-installed repositories that own their own extensions, schemas, and
 configurable hotkeys (chosen through the same shared capture engine).
 
+### Default hotkey map
+
+| Action | Default | Env override |
+|---|---|---|
+| Screenshot UI | `<Shift><Super>s` | `SCREENSHOT_HOTKEY` / `SCREENSHOT_UI_BINDINGS` |
+| Quick screenshot | `Print` | `SCREENSHOT_QUICK_BINDINGS` |
+| Overview | `<Super>Tab` | `OVERVIEW_BINDINGS` |
+| Switch to workspace 1–8 | `<Super>Z` `X` `C` `A` `Q` `W` `E` `R` | `WORKSPACE_SWITCH_<n>` |
+| Move window to workspace 1–8 | switch chord + `Shift` | `WORKSPACE_MOVE_MODIFIER` (default `Shift`) |
+| Move window left/right/up/down | `<Super><Shift><Arrow>` | `SUPER_ARROW_MOVE_BINDINGS` |
+| Ctrl+Back mouse tile | `Control` + `BTN_BACK` → right half | `WINDOW_PLACEMENT_TILING_TRIGGER`, `WINDOW_PLACEMENT_TILE_MODIFIER`, `WINDOW_PLACEMENT_TILE_BUTTON` |
+
+### Full gsettings reference
+
+The installer sets or clears these system keys:
+
+- `org.gnome.shell.keybindings`: `show-screenshot-ui`, `screenshot` = the bindings above; `toggle-overview` = `<Super>Tab`; `toggle-application-view` and `toggle-quick-settings` cleared.
+- `org.gnome.settings-daemon.plugins.media-keys`: `screenshot`, `screenshot-clip` = `Print`; `show-screen-recording-ui` cleared; the legacy `custom-keybindings/custom-screenshot/` entry is removed.
+- `org.gnome.desktop.wm.keybindings`: `switch-to-workspace-1..8` = Super+Z/X/C/A/Q/W/E/R; `move-to-workspace-1..8` = +Shift; `move-to-workspace-left/right/up/down` = Super+Shift+arrows; `switch/move-to-workspace-last|left|right|up|down` and `switch/move-to-workspace-9..12` cleared.
+- `org.gnome.mutter`: `dynamic-workspaces false`, `overlay-key ''`, `workspaces-only-on-primary false`.
+- `org.gnome.desktop.wm.preferences`: `num-workspaces` = `WORKSPACE_COUNT` (default 8).
+- `org.gnome.desktop.interface`: `enable-animations false`.
+- `org.gnome.shell.app-switcher` / `window-switcher`: `current-workspace-only true`.
+
+Persisted typed fields live in `~/.config/linux-hotkey-setup/workspace-hotkeys.conf`
+(keys `WORKSPACE_SWITCH_<n>`, `WORKSPACE_MOVE_MODIFIER`; override the path with
+`WORKSPACE_HOTKEY_CONFIG`). Legacy `FEATURES=a,b` is forwarded to `--select`.
+
+### window-placement-tiling service and `lhs-tools`
+
+The `window_placement_tiling` component installs the systemd user unit
+`window-placement-tiling.service` (`ExecStart=~/.local/bin/lhs-tools tiler`,
+`MemoryHigh=32M`, `MemoryMax=64M`; the legacy `ctrl-back-window-tiler.service`
+is migrated automatically). The unit environment carries `CTRL_BACK_TILE_DEVICE`
+(chosen via `lhs-tools list-pointers`), `WINDOW_PLACEMENT_TILE_MODIFIER`, and
+`WINDOW_PLACEMENT_TILE_BUTTON`; the tiler drives the sibling
+`monitor-window-hotkeys@local` extension over D-Bus
+(`busctl … TileRightHalf`).
+
+`lhs-tools` subcommands: `tiler` (run the pointer-relay tiler),
+`list-pointers` (print candidate pointer devices), `append|remove <value>`
+(edit a gsettings string array, `CURRENT=…` env), installed to
+`~/.local/bin/lhs-tools`. On a terminal, `ISC_HOTKEY_INTERACTIVE=1` enables
+press-to-capture for the hotkey fields.
+
 ## Troubleshooting
 
 - If the window-placement-tiling service cannot find a pointing device with a browser-back button, it skips the service setup.
