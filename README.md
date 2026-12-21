@@ -105,11 +105,11 @@ Important defaults:
 Interactive capture is used on a terminal; these are the shown defaults and the
 environment overrides for automated runs:
 
-- `WORKSPACE_COUNT=8` (numbered workspaces created; capture walks up to 8)
-- `SCREENSHOT_HOTKEY` overrides the screenshot default `<Shift><Super>s`
-- `WORKSPACE_SWITCH_<n>` overrides one switch field; `WORKSPACE_MOVE_MODIFIER`
+- `HKS_WORKSPACE_COUNT=8` (numbered workspaces created; capture walks up to 8)
+- `HKS_SCREENSHOT_HOTKEY` overrides the screenshot default `<Shift><Super>s`
+- `HKS_WORKSPACE_SWITCH_<n>` overrides one switch field; `HKS_WORKSPACE_MOVE_MODIFIER`
   controls every derived move binding (default `Shift`)
-- `WINDOW_PLACEMENT_TILING_TRIGGER` overrides the tiling trigger (default `Control|BTN_BACK`)
+- `HKS_WINDOW_PLACEMENT_TILING_TRIGGER` overrides the tiling trigger (default `Control|BTN_BACK`)
 
 Pointer-driven window move (`<Alt><Super>W` drag) and resize (`<Alt><Super>E`
 center scaling) now live in the standalone `linux_hotkey_window_tools`
@@ -138,13 +138,13 @@ configurable hotkeys (chosen through the same shared capture engine).
 
 | Action | Default | Env override |
 |---|---|---|
-| Screenshot UI | `<Shift><Super>s` | `SCREENSHOT_HOTKEY` / `SCREENSHOT_UI_BINDINGS` |
-| Quick screenshot | `Print` | `SCREENSHOT_QUICK_BINDINGS` |
-| Overview | `<Super>Tab` | `OVERVIEW_BINDINGS` |
-| Switch to workspace 1–8 | `<Super>Z` `X` `C` `A` `Q` `W` `E` `R` | `WORKSPACE_SWITCH_<n>` |
-| Move window to workspace 1–8 | switch chord + `Shift` | `WORKSPACE_MOVE_MODIFIER` (default `Shift`) |
-| Move window left/right/up/down | `<Super><Shift><Arrow>` | `SUPER_ARROW_MOVE_BINDINGS` |
-| Ctrl+Back mouse tile | `Control` + `BTN_BACK` → right half | `WINDOW_PLACEMENT_TILING_TRIGGER`, `WINDOW_PLACEMENT_TILE_MODIFIER`, `WINDOW_PLACEMENT_TILE_BUTTON` |
+| Screenshot UI | `<Shift><Super>s` | `HKS_SCREENSHOT_HOTKEY` / `HKS_SCREENSHOT_UI_BINDINGS` |
+| Quick screenshot | `Print` | `HKS_SCREENSHOT_QUICK_BINDINGS` |
+| Overview | `<Super>Tab` | `HKS_OVERVIEW_BINDINGS` |
+| Switch to workspace 1–8 | `<Super>Z` `X` `C` `A` `Q` `W` `E` `R` | `HKS_WORKSPACE_SWITCH_<n>` |
+| Move window to workspace 1–8 | switch chord + `Shift` | `HKS_WORKSPACE_MOVE_MODIFIER` (default `Shift`) |
+| Move window left/right/up/down | `<Super><Shift><Arrow>` | `HKS_SUPER_ARROW_MOVE_BINDINGS` |
+| Ctrl+Back mouse tile | `Control` + `BTN_BACK` → right half | `HKS_WINDOW_PLACEMENT_TILING_TRIGGER`, `HKS_WINDOW_PLACEMENT_TILE_MODIFIER`, `HKS_WINDOW_PLACEMENT_TILE_BUTTON` |
 
 ### Full gsettings reference
 
@@ -154,30 +154,64 @@ The installer sets or clears these system keys:
 - `org.gnome.settings-daemon.plugins.media-keys`: `screenshot`, `screenshot-clip` = `Print`; `show-screen-recording-ui` cleared; the legacy `custom-keybindings/custom-screenshot/` entry is removed.
 - `org.gnome.desktop.wm.keybindings`: `switch-to-workspace-1..8` = Super+Z/X/C/A/Q/W/E/R; `move-to-workspace-1..8` = +Shift; `move-to-workspace-left/right/up/down` = Super+Shift+arrows; `switch/move-to-workspace-last|left|right|up|down` and `switch/move-to-workspace-9..12` cleared.
 - `org.gnome.mutter`: `dynamic-workspaces false`, `overlay-key ''`, `workspaces-only-on-primary false`.
-- `org.gnome.desktop.wm.preferences`: `num-workspaces` = `WORKSPACE_COUNT` (default 8).
+- `org.gnome.desktop.wm.preferences`: `num-workspaces` = `HKS_WORKSPACE_COUNT` (default 8).
 - `org.gnome.desktop.interface`: `enable-animations false`.
 - `org.gnome.shell.app-switcher` / `window-switcher`: `current-workspace-only true`.
 
 Persisted typed fields live in `~/.config/linux-hotkey-setup/workspace-hotkeys.conf`
-(keys `WORKSPACE_SWITCH_<n>`, `WORKSPACE_MOVE_MODIFIER`; override the path with
-`WORKSPACE_HOTKEY_CONFIG`). Legacy `FEATURES=a,b` is forwarded to `--select`.
+(keys `HKS_WORKSPACE_SWITCH_<n>`, `HKS_WORKSPACE_MOVE_MODIFIER`; override the path with
+`HKS_WORKSPACE_HOTKEY_CONFIG`). Legacy `FEATURES=a,b` is forwarded to `--select`.
 
 ### window-placement-tiling service and `lhs-tools`
 
 The `window_placement_tiling` component installs the systemd user unit
 `window-placement-tiling.service` (`ExecStart=~/.local/bin/lhs-tools tiler`,
 `MemoryHigh=32M`, `MemoryMax=64M`; the legacy `ctrl-back-window-tiler.service`
-is migrated automatically). The unit environment carries `CTRL_BACK_TILE_DEVICE`
-(chosen via `lhs-tools list-pointers`), `WINDOW_PLACEMENT_TILE_MODIFIER`, and
-`WINDOW_PLACEMENT_TILE_BUTTON`; the tiler drives the sibling
+is migrated automatically). The unit environment carries `HKS_CTRL_BACK_TILE_DEVICE`
+(chosen via `lhs-tools list-pointers`), `HKS_WINDOW_PLACEMENT_TILE_MODIFIER`, and
+`HKS_WINDOW_PLACEMENT_TILE_BUTTON`; the tiler drives the sibling
 `monitor-window-hotkeys@local` extension over D-Bus
 (`busctl … TileRightHalf`).
 
 `lhs-tools` subcommands: `tiler` (run the pointer-relay tiler),
 `list-pointers` (print candidate pointer devices), `append|remove <value>`
-(edit a gsettings string array, `CURRENT=…` env), installed to
+(edit a gsettings string array, `HKS_CURRENT=…` env), installed to
 `~/.local/bin/lhs-tools`. On a terminal, `ISC_HOTKEY_INTERACTIVE=1` enables
 press-to-capture for the hotkey fields.
+
+## Environment variables
+
+All environment variables owned by this repository use the `HKS_` prefix.
+Installer knobs are read from the environment by `install.sh` / `lib/*.sh`;
+service variables are written into the `window-placement-tiling.service` user
+unit (`Environment=` lines in `lib/ctrl_back_tiler.sh`) and read back by
+`lhs-tools` (`src/`). When the installer writes a variable into the user's
+system it first checks the current environment, the shell rc files, and the
+existing unit, and prints a notice if the variable already exists.
+
+| Variable | Meaning | Default | Read / written where |
+|---|---|---|---|
+| `HKS_WORKSPACE_COUNT` | Number of static GNOME workspaces created | `8` | `install.sh`, `lib/hotkeys_setup.sh`, `lib/lifecycle.sh` |
+| `HKS_WORKSPACE_UI_COUNT` | How many switch/move rows the installer offers | `8` | `lib/hotkeys_setup.sh`, `lib/workspace_hotkey_fields.sh`, `lib/lifecycle.sh` |
+| `HKS_WORKSPACE_HOTKEY_CONFIG` | Path of the persisted typed-hotkey conf file | `~/.config/linux-hotkey-setup/workspace-hotkeys.conf` | `lib/workspace_hotkey_fields.sh` |
+| `HKS_WORKSPACE_SWITCH_<n>` | Override for workspace switch field `<n>` (also the conf-file key and env name read via the shared capture engine) | `<Super>Z/X/C/A/Q/W/E/R` for n=1..8 | `lib/workspace_hotkey_fields.sh`, `lib/hotkeys_setup.sh` |
+| `HKS_WORKSPACE_MOVE_MODIFIER` | Modifier added to every switch chord to derive the move-to-workspace bindings | `Shift` | `lib/workspace_hotkey_fields.sh` |
+| `HKS_WORKSPACE_SWITCH_BINDINGS` | Full default list of `n:accelerator` switch bindings | `1:<Super>Z … 8:<Super>R` | `install.sh`, `lib/hotkeys_setup.sh` |
+| `HKS_SUPER_ARROW_MOVE_BINDINGS` | Move-window left/right/up/down accelerators | `<Super><Shift><Arrow>` | `install.sh`, `lib/hotkeys_setup.sh`, `lib/lifecycle.sh` |
+| `HKS_SCREENSHOT_UI_BINDINGS` | Screenshot UI accelerator(s) | `<Shift><Super>s` | `install.sh`, `lib/hotkeys_setup.sh`, `lib/lifecycle.sh` |
+| `HKS_SCREENSHOT_QUICK_BINDINGS` | Quick screenshot accelerator(s) | `Print` | `install.sh`, `lib/hotkeys_setup.sh`, `lib/lifecycle.sh` |
+| `HKS_SCREENSHOT_HOTKEY` | Non-interactive override for the screenshot UI hotkey | unset | `lib/hotkeys_setup.sh` (shared `isc_capture_hotkey` override) |
+| `HKS_OVERVIEW_BINDINGS` | Overview (app grid) accelerator(s) | `<Super>Tab` | `install.sh`, `lib/hotkeys_setup.sh` |
+| `HKS_WINDOW_PLACEMENT_TILING_TRIGGER` | Non-interactive override for the tiling trigger (`MOD|BUTTON`) | `Control\|BTN_BACK` | `lib/ctrl_back_tiler.sh` (shared `isc_capture_hotkey` override) |
+| `HKS_SELECTED_INPUT_DEVICE` | Pin the pointing device for the tiler instead of prompting | unset (auto-detect) | `lib/ctrl_back_tiler.sh` |
+| `HKS_CTRL_BACK_TILE_DEVICE` | Device filter pinned in the tiler unit | selected device path | written: `lib/ctrl_back_tiler.sh` unit `Environment=`; read: `src/tiler/runtime.rs` |
+| `HKS_WINDOW_PLACEMENT_TILE_MODIFIER` | Modifier that triggers tiling in the tiler service | `Control` | written: `lib/ctrl_back_tiler.sh` unit `Environment=`; read: `src/tiler/config.rs` |
+| `HKS_WINDOW_PLACEMENT_TILE_BUTTON` | Mouse button that triggers tiling in the tiler service | `BTN_BACK` | written: `lib/ctrl_back_tiler.sh` unit `Environment=`; read: `src/tiler/config.rs` |
+| `HKS_CURRENT` | Current gsettings string-array value for `lhs-tools append\|remove` | unset (`[]`) | `lib/gsettings_helpers.sh`, read: `src/gsettings_strv.rs` |
+| `HKS_LOG_DIR` | Directory for the `lhs-tools` log file | `<repo>/.log` | read: `src/logging.rs` |
+| `HKS_BIN` | Prebuilt `lhs-tools` binary path (skips the build) | unset (build on demand) | `lib/lhs_bin.sh`, `lib/ctrl_back_tiler.sh` |
+| `HKS_RUST_IMAGE` | Docker image used to build `lhs-tools` | `rust:1.99.1-bookworm` | `scripts/build_lhs_tools.sh` |
+| `HKS_WORKSPACE_FIELD_INDEX` | Workspace field currently being edited (internal hand-off) | `0` | `lib/workspace_hotkey_fields.sh` |
 
 ## Troubleshooting
 
@@ -255,7 +289,7 @@ hotkeys through the same shared press-to-capture engine.
 The standalone and master installers both discover these rows from
 `bash install.sh --list-components`. For example, reconfigure only
 `workspace_switch_2` with RIGHT in either menu, or script that row with
-`WORKSPACE_SWITCH_2='<Alt><Super>2'`.
+`HKS_WORKSPACE_SWITCH_2='<Alt><Super>2'`.
 
 
 ## Detect, reconfigure, and uninstall
@@ -303,7 +337,7 @@ The installer derives move shortcuts by adding the configured move modifier to t
 
 ### Can I use a different pointer button for window tiling?
 
-Configure `WINDOW_PLACEMENT_TILING_TRIGGER` for the supported button combination. The desktop must expose a supported input device and button.
+Configure `HKS_WINDOW_PLACEMENT_TILING_TRIGGER` for the supported button combination. The desktop must expose a supported input device and button.
 
 ### Where do the monitor and half-screen actions come from?
 
