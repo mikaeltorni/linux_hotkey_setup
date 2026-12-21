@@ -35,7 +35,7 @@ pub const MODIFIER_POLL_INTERVAL: Duration = Duration::from_millis(20);
 /// Map a modifier name to its left/right evdev key codes.
 ///
 /// # Arguments
-///     name: Modifier name from `WINDOW_PLACEMENT_TILE_MODIFIER`.
+///     name: Modifier name from `HKS_WINDOW_PLACEMENT_TILE_MODIFIER`.
 ///
 /// # Returns
 ///     The set of evdev key codes for that modifier (empty when unknown).
@@ -52,7 +52,7 @@ pub fn modifier_codes_for(name: &str) -> HashSet<u16> {
 /// Map a button name to its evdev button codes.
 ///
 /// # Arguments
-///     name: Button name from `WINDOW_PLACEMENT_TILE_BUTTON`.
+///     name: Button name from `HKS_WINDOW_PLACEMENT_TILE_BUTTON`.
 ///
 /// # Returns
 ///     The set of evdev button codes for that button.
@@ -63,9 +63,9 @@ pub fn button_codes_for(name: &str) -> HashSet<u16> {
     }
 }
 
-/// Return evdev codes for `WINDOW_PLACEMENT_TILE_MODIFIER` (default Control).
+/// Return evdev codes for `HKS_WINDOW_PLACEMENT_TILE_MODIFIER` (default Control).
 pub fn configured_modifier_codes() -> HashSet<u16> {
-    let names = env::var("WINDOW_PLACEMENT_TILE_MODIFIER").unwrap_or_else(|_| "Control".into());
+    let names = env::var("HKS_WINDOW_PLACEMENT_TILE_MODIFIER").unwrap_or_else(|_| "Control".into());
     let mut codes = HashSet::new();
     for name in names.replace('|', "+").split('+') {
         codes.extend(modifier_codes_for(name.trim()));
@@ -77,8 +77,8 @@ pub fn configured_modifier_codes() -> HashSet<u16> {
     }
 }
 
-/// Return evdev codes for `WINDOW_PLACEMENT_TILE_BUTTON` (default BTN_BACK).
+/// Return evdev codes for `HKS_WINDOW_PLACEMENT_TILE_BUTTON` (default BTN_BACK).
 pub fn configured_button_codes() -> HashSet<u16> {
-    let name = env::var("WINDOW_PLACEMENT_TILE_BUTTON").unwrap_or_else(|_| "BTN_BACK".into());
+    let name = env::var("HKS_WINDOW_PLACEMENT_TILE_BUTTON").unwrap_or_else(|_| "BTN_BACK".into());
     button_codes_for(name.trim())
 }

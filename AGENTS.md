@@ -21,8 +21,8 @@ warning in real time which GNOME default a chosen accelerator would unbind; the
 read loop times out to the default after prolonged idle so it never blocks.
 
 Every hotkey also has an environment override for fully scripted runs
-(`SCREENSHOT_HOTKEY`, `WORKSPACE_SWITCH_<n>` / `WORKSPACE_MOVE_MODIFIER`,
-`WINDOW_PLACEMENT_TILING_TRIGGER`).
+(`HKS_SCREENSHOT_HOTKEY`, `HKS_WORKSPACE_SWITCH_<n>` / `HKS_WORKSPACE_MOVE_MODIFIER`,
+`HKS_WINDOW_PLACEMENT_TILING_TRIGGER`).
 
 Every numbered switch appears as its own editable component row
 (`workspace_switch_1` … `workspace_switch_8`) in both the master and standalone

@@ -1,7 +1,7 @@
 //! `lhs-tools` — installer helpers and the window-placement tiler.
 //!
 //! ```text
-//! CURRENT="['a']" lhs-tools append monitor-window-hotkeys@local
+//! HKS_CURRENT="['a']" lhs-tools append monitor-window-hotkeys@local
 //! lhs-tools list-pointers
 //! lhs-tools tiler
 //! ```

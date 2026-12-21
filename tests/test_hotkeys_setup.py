@@ -121,14 +121,14 @@ def test_workspace_and_screenshot_bindings_are_applied():
                     f"TARGET_HOME={str(home)!r}",
                     "TARGET_USER=$(id -un)",
                     "SESSION_TYPE=wayland",
-                    "WORKSPACE_COUNT=8",
-                    "SCREENSHOT_UI_BINDINGS=('<Shift><Super>s')",
-                    "SCREENSHOT_QUICK_BINDINGS=('Print')",
+                    "HKS_WORKSPACE_COUNT=8",
+                    "HKS_SCREENSHOT_UI_BINDINGS=('<Shift><Super>s')",
+                    "HKS_SCREENSHOT_QUICK_BINDINGS=('Print')",
                     "SCREEN_RECORDING_BINDINGS=('<Shift><Super>r')",
-                    "OVERVIEW_BINDINGS=('<Super>Tab')",
-                    "WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
+                    "HKS_OVERVIEW_BINDINGS=('<Super>Tab')",
+                    "HKS_WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
                     "WORKSPACE_MOVE_BINDINGS=('1:<Super><Shift>z' '2:<Super><Shift>x')",
-                    "SUPER_ARROW_MOVE_BINDINGS=('move-to-workspace-left:<Super><Shift>Left')",
+                    "HKS_SUPER_ARROW_MOVE_BINDINGS=('move-to-workspace-left:<Super><Shift>Left')",
                     "source lib/hotkeys_setup.sh",
                     "calls=$TARGET_HOME/gsettings.log",
                     "run_as_target() { \"$@\"; }",
@@ -152,7 +152,7 @@ def test_workspace_and_screenshot_bindings_are_applied():
 def test_workspace_behavior_keeps_eight_static_workspaces_and_unbinds_add_keys():
     """The real workspace-behavior helper must pin 8 workspaces and unbind add keys.
 
-    WORKSPACE_COUNT is left unset so the library default is the value under
+    HKS_WORKSPACE_COUNT is left unset so the library default is the value under
     test. user_gsettings is stubbed; the real set_gsettings_strv writes empty
     arrays through that stub so the log is the actual apply path.
     """
@@ -167,7 +167,7 @@ def test_workspace_behavior_keeps_eight_static_workspaces_and_unbinds_add_keys()
                     f"CONFIG_DIR={str(ROOT_DIR / 'configs')!r}",
                     f"TARGET_HOME={str(home)!r}",
                     "TARGET_USER=$(id -un)",
-                    "unset WORKSPACE_COUNT WORKSPACE_UI_COUNT",
+                    "unset HKS_WORKSPACE_COUNT HKS_WORKSPACE_UI_COUNT",
                     "source lib/hotkeys_setup.sh",
                     "calls=$TARGET_HOME/gsettings.log",
                     "run_as_target() { \"$@\"; }",
@@ -292,7 +292,7 @@ def test_selected_workspace_component_installs_with_detached_stdin(tmp_path):
         {
             "PATH": f"{bin_dir}:{env['PATH']}",
             "XDG_STATE_HOME": str(state_dir),
-            "WORKSPACE_SWITCH_2": "<Alt><Super>2",
+            "HKS_WORKSPACE_SWITCH_2": "<Alt><Super>2",
         }
     )
     proc = subprocess.run(
@@ -332,8 +332,8 @@ def test_move_modifier_derives_moves_without_overriding_switches():
                 f"CONFIG_DIR={str(ROOT_DIR / 'configs')!r}",
                 "TARGET_USER=$(id -un)",
                 "TARGET_HOME=/tmp/ubuntu-hotkeys-test-home",
-                "WORKSPACE_UI_COUNT=2",
-                "WORKSPACE_MOVE_MODIFIER=Control",
+                "HKS_WORKSPACE_UI_COUNT=2",
+                "HKS_WORKSPACE_MOVE_MODIFIER=Control",
                 "source lib/hotkeys_setup.sh",
                 "calls=()",
                 "set_gsettings_strv() { calls+=(\"$*\"); }",
@@ -387,7 +387,7 @@ def test_detect_workspace_keys_requires_configured_bindings():
                 f"CONFIG_DIR={str(ROOT_DIR / 'configs')!r}",
                 "TARGET_USER=$(id -un)",
                 "TARGET_HOME=/tmp/ubuntu-hotkeys-test-home",
-                "WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
+                "HKS_WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
                 "WORKSPACE_MOVE_BINDINGS=('1:<Super><Shift>z' '2:<Super><Shift>x')",
                 "source lib/hotkeys_setup.sh",
                 "source lib/lifecycle.sh",
@@ -420,7 +420,7 @@ def test_detect_workspace_keys_accepts_configured_bindings():
                 f"CONFIG_DIR={str(ROOT_DIR / 'configs')!r}",
                 "TARGET_USER=$(id -un)",
                 "TARGET_HOME=/tmp/ubuntu-hotkeys-test-home",
-                "WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
+                "HKS_WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
                 "WORKSPACE_MOVE_BINDINGS=('1:<Super><Shift>z' '2:<Super><Shift>x')",
                 "source lib/hotkeys_setup.sh",
                 "source lib/lifecycle.sh",
@@ -512,7 +512,7 @@ def test_ctrl_back_device_selection_uses_first_device_non_interactively():
                 "  printf '%s\\n' '/dev/input/by-id/first-event-mouse|First Mouse' '/dev/input/by-id/second-event-mouse|Second Mouse'",
                 "}",
                 "select_input_device",
-                "printf '%s|%s\\n' \"$SELECTED_INPUT_DEVICE\" \"$SELECTED_INPUT_DEVICE_NAME\"",
+                "printf '%s|%s\\n' \"$HKS_SELECTED_INPUT_DEVICE\" \"$SELECTED_INPUT_DEVICE_NAME\"",
             ]
         )
     )
@@ -561,11 +561,11 @@ def test_window_placement_tiling_installs_script_and_configured_trigger():
                     "TARGET_USER=$(id -un)",
                     "source lib/hotkeys_setup.sh",
                     "calls=$TARGET_HOME/systemd.log",
-                    "SELECTED_INPUT_DEVICE=/dev/input/by-id/primary-event-mouse",
+                    "HKS_SELECTED_INPUT_DEVICE=/dev/input/by-id/primary-event-mouse",
                     "ensure_lhs_bin() {",
-                    "  LHS_BIN=$TARGET_HOME/stub-lhs-tools",
-                    "  printf '#!/bin/sh\\n' > \"$LHS_BIN\"",
-                    "  chmod +x \"$LHS_BIN\"",
+                    "  HKS_BIN=$TARGET_HOME/stub-lhs-tools",
+                    "  printf '#!/bin/sh\\n' > \"$HKS_BIN\"",
+                    "  chmod +x \"$HKS_BIN\"",
                     "}",
                     "run_as_target() { \"$@\"; }",
                     "is_root() { return 1; }",
@@ -594,12 +594,12 @@ def test_window_placement_tiling_installs_script_and_configured_trigger():
         assert not (home / ".local" / "bin" / "hotkey_logging_utils.py").exists()
         assert f"ExecStart={bin_target} tiler" in service
         assert (
-            "Environment=CTRL_BACK_TILE_DEVICE="
+            "Environment=HKS_CTRL_BACK_TILE_DEVICE="
             "/dev/input/by-id/primary-event-mouse"
         ) in service
         # Default captured trigger (non-interactive) is Ctrl + mouse Back.
-        assert "Environment=WINDOW_PLACEMENT_TILE_MODIFIER=Control" in service
-        assert "Environment=WINDOW_PLACEMENT_TILE_BUTTON=BTN_BACK" in service
+        assert "Environment=HKS_WINDOW_PLACEMENT_TILE_MODIFIER=Control" in service
+        assert "Environment=HKS_WINDOW_PLACEMENT_TILE_BUTTON=BTN_BACK" in service
         assert "StartLimitIntervalSec=60" in service
         assert "StartLimitBurst=3" in service
         assert "MemoryHigh=32M" in service
@@ -623,12 +623,12 @@ def test_window_placement_tiling_migrates_legacy_unit():
                     f"CONFIG_DIR={str(ROOT_DIR / 'configs')!r}",
                     f"TARGET_HOME={str(home)!r}",
                     "TARGET_USER=$(id -un)",
-                    "SELECTED_INPUT_DEVICE=/dev/input/by-id/primary-event-mouse",
+                    "HKS_SELECTED_INPUT_DEVICE=/dev/input/by-id/primary-event-mouse",
                     "source lib/hotkeys_setup.sh",
                     "ensure_lhs_bin() {",
-                    "  LHS_BIN=$TARGET_HOME/stub-lhs-tools",
-                    "  printf '#!/bin/sh\\n' > \"$LHS_BIN\"",
-                    "  chmod +x \"$LHS_BIN\"",
+                    "  HKS_BIN=$TARGET_HOME/stub-lhs-tools",
+                    "  printf '#!/bin/sh\\n' > \"$HKS_BIN\"",
+                    "  chmod +x \"$HKS_BIN\"",
                     "}",
                     "run_as_target() { \"$@\"; }",
                     "is_root() { return 1; }",
@@ -749,11 +749,11 @@ exec "$@"
         script.chmod(0o755)
     env = dict(
         os.environ, HOME=str(tmp_path), USER="fixture-admin", SUDO_USER="fixture-desktop",
-        PATH=f"{tools}:/usr/bin:/bin", LHS_BIN=str(native),
+        PATH=f"{tools}:/usr/bin:/bin", HKS_BIN=str(native),
         TEST_TARGET_HOME=str(target_home), TEST_PROBE_CALLS=str(calls),
         TEST_DESKTOP_POINTER=desktop_pointer, XDG_STATE_HOME=str(target_home / "state"),
         XDG_CACHE_HOME=str(target_home / "cache"), INSTALLER_NO_REBOOT="1",
-        ISC_HOTKEY_INTERACTIVE="0", SELECTED_INPUT_DEVICE="",
+        ISC_HOTKEY_INTERACTIVE="0", HKS_SELECTED_INPUT_DEVICE="",
     )
     result = subprocess.run(
         ["bash", str(ROOT_DIR / "install.sh"), "--select", "window_placement_tiling"],
@@ -763,7 +763,7 @@ exec "$@"
     assert calls.read_text().splitlines() == ["fixture-desktop"], (result.stdout, result.stderr)
     service = target_home / ".config/systemd/user/window-placement-tiling.service"
     if desktop_pointer:
-        assert "Environment=CTRL_BACK_TILE_DEVICE=/dev/input/event77\n" in service.read_text()
+        assert "Environment=HKS_CTRL_BACK_TILE_DEVICE=/dev/input/event77\n" in service.read_text()
     else:
         assert not service.exists()
         assert "input permissions" in result.stdout

@@ -19,18 +19,18 @@ hs_binding_matches() {
 
 # --- Detection ---------------------------------------------------------------
 detect_screenshot() {
-  hs_binding_matches org.gnome.shell.keybindings show-screenshot-ui "${SCREENSHOT_UI_BINDINGS[0]}" &&
-    hs_binding_matches org.gnome.shell.keybindings screenshot "${SCREENSHOT_QUICK_BINDINGS[0]}"
+  hs_binding_matches org.gnome.shell.keybindings show-screenshot-ui "${HKS_SCREENSHOT_UI_BINDINGS[0]}" &&
+    hs_binding_matches org.gnome.shell.keybindings screenshot "${HKS_SCREENSHOT_QUICK_BINDINGS[0]}"
 }
 # detect_workspace_behavior — Return success when the shared static workspace
 # settings are active. Numbered accelerators are detected by their own rows.
 detect_workspace_behavior() {
   [[ "$(run_as_target gsettings get org.gnome.mutter dynamic-workspaces 2>/dev/null)" == "false" ]] &&
-    [[ "$(run_as_target gsettings get org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null)" == "$WORKSPACE_COUNT" ]]
+    [[ "$(run_as_target gsettings get org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null)" == "$HKS_WORKSPACE_COUNT" ]]
 }
 detect_workspace_keys() {
   local index binding
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     binding="$(workspace_switch_accelerator "$index")"
     [[ -z "$binding" ]] && continue
     hs_binding_matches org.gnome.desktop.wm.keybindings "switch-to-workspace-$index" "$binding" || return 1
@@ -54,7 +54,7 @@ detect_workspace_switch_8() { detect_workspace_switch_binding 8; }
 detect_workspace_switch_9() { detect_workspace_switch_binding 9; }
 detect_workspace_move_modifier() {
   local index expected
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     expected="$(workspace_move_accelerator "$index")"
     [[ -z "$expected" ]] && continue
     hs_binding_matches org.gnome.desktop.wm.keybindings "move-to-workspace-$index" "$expected" || return 1
@@ -98,7 +98,7 @@ uninstall_workspace_behavior() {
   run_as_target gsettings reset org.gnome.mutter dynamic-workspaces 2>/dev/null || true
   run_as_target gsettings reset org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null || true
   local entry key
-  for entry in "${SUPER_ARROW_MOVE_BINDINGS[@]}"; do
+  for entry in "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]}"; do
     key="${entry%%:*}"
     run_as_target gsettings reset org.gnome.desktop.wm.keybindings "$key" 2>/dev/null || true
   done
@@ -131,7 +131,7 @@ uninstall_workspace_switch_9() { uninstall_workspace_switch_binding 9; }
 uninstall_workspace_move_modifier() {
   msg "Resetting all derived workspace move bindings"
   local index
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     run_as_target gsettings reset org.gnome.desktop.wm.keybindings "move-to-workspace-${index}" 2>/dev/null || true
   done
 }

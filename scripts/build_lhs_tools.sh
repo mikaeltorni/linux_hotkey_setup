@@ -20,7 +20,7 @@ DIST_DIR="$REPO_ROOT/dist"
 DIST_BIN="$DIST_DIR/lhs-tools"
 TARGET_BIN="$REPO_ROOT/target/release/lhs-tools"
 PRINT_ONLY=0
-RUST_IMAGE="${LHS_RUST_IMAGE:-rust:1.99.1-bookworm}"
+RUST_IMAGE="${HKS_RUST_IMAGE:-rust:1.99.1-bookworm}"
 
 log() { printf '[build_lhs_tools] %s\n' "$*" >&2; }
 
