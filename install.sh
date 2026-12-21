@@ -23,12 +23,12 @@ USER_BUS="unix:path=${RUNTIME_DIR}/bus"
 SESSION_TYPE="${XDG_SESSION_TYPE:-unknown}"
 APT_UPDATED=0
 
-WORKSPACE_COUNT="${WORKSPACE_COUNT:-8}"
+HKS_WORKSPACE_COUNT="${HKS_WORKSPACE_COUNT:-8}"
 
-SCREENSHOT_UI_BINDINGS=('<Shift><Super>s')
-SCREENSHOT_QUICK_BINDINGS=('Print')
-OVERVIEW_BINDINGS=('<Super>Tab')
-WORKSPACE_SWITCH_BINDINGS=(
+HKS_SCREENSHOT_UI_BINDINGS=('<Shift><Super>s')
+HKS_SCREENSHOT_QUICK_BINDINGS=('Print')
+HKS_OVERVIEW_BINDINGS=('<Super>Tab')
+HKS_WORKSPACE_SWITCH_BINDINGS=(
   "1:<Super>Z"
   "2:<Super>X"
   "3:<Super>C"
@@ -38,7 +38,7 @@ WORKSPACE_SWITCH_BINDINGS=(
   "7:<Super>E"
   "8:<Super>R"
 )
-SUPER_ARROW_MOVE_BINDINGS=(
+HKS_SUPER_ARROW_MOVE_BINDINGS=(
   "move-to-workspace-left:<Super><Shift>Left"
   "move-to-workspace-right:<Super><Shift>Right"
   "move-to-workspace-down:<Super><Shift>Down"

@@ -5,20 +5,20 @@
 # derived by adding one shared modifier (Shift by default), which prevents the
 # installer menu from duplicating eight nearly identical move-hotkey fields.
 
-: "${WORKSPACE_HOTKEY_CONFIG:=$TARGET_HOME/.config/linux-hotkey-setup/workspace-hotkeys.conf}"
-: "${WORKSPACE_MOVE_MODIFIER:=Shift}"
+: "${HKS_WORKSPACE_HOTKEY_CONFIG:=$TARGET_HOME/.config/linux-hotkey-setup/workspace-hotkeys.conf}"
+: "${HKS_WORKSPACE_MOVE_MODIFIER:=Shift}"
 
 # workspace_default_switch INDEX - print the built-in accelerator for INDEX.
 workspace_default_switch() {
-  hotkey_default_for_index "$1" "${WORKSPACE_SWITCH_BINDINGS[@]}"
+  hotkey_default_for_index "$1" "${HKS_WORKSPACE_SWITCH_BINDINGS[@]}"
 }
 
 # workspace_switch_accelerator INDEX - resolve env/config/default and normalize
 # it to the GTK accelerator syntax consumed by gsettings.
 workspace_switch_accelerator() {
-  local index="$1" key="WORKSPACE_SWITCH_${1}" default_value value
+  local index="$1" key="HKS_WORKSPACE_SWITCH_${1}" default_value value
   default_value="$(workspace_default_switch "$index")"
-  value="$(isc_hotkey_field_value "$WORKSPACE_HOTKEY_CONFIG" "$key" "$default_value")"
+  value="$(isc_hotkey_field_value "$HKS_WORKSPACE_HOTKEY_CONFIG" "$key" "$default_value")"
   [[ -z "$value" ]] && return 0
   isc_hotkey_to_accelerator "$value"
 }
@@ -27,7 +27,7 @@ workspace_switch_accelerator() {
 # move-window bindings.
 workspace_move_modifier() {
   local value
-  value="$(isc_hotkey_field_value "$WORKSPACE_HOTKEY_CONFIG" WORKSPACE_MOVE_MODIFIER "$WORKSPACE_MOVE_MODIFIER")"
+  value="$(isc_hotkey_field_value "$HKS_WORKSPACE_HOTKEY_CONFIG" HKS_WORKSPACE_MOVE_MODIFIER "$HKS_WORKSPACE_MOVE_MODIFIER")"
   isc_normalize_modifier "$value"
 }
 
@@ -45,13 +45,13 @@ workspace_move_accelerator() {
 # values and values that already contain the move modifier (which would make
 # switch and move actions identical).
 workspace_validate_switch_candidate() {
-  local candidate="$1" current_index="${WORKSPACE_FIELD_INDEX:-0}" index existing modifier
+  local candidate="$1" current_index="${HKS_WORKSPACE_FIELD_INDEX:-0}" index existing modifier
   modifier="$(workspace_move_modifier)" || return 1
   if ! isc_hotkey_add_modifier "$candidate" "$modifier" >/dev/null 2>&1; then
     printf '  Invalid hotkey: the %s move modifier is already in this switch binding.\n' "$modifier" >&2
     return 1
   fi
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     [[ "$index" == "$current_index" ]] && continue
     existing="$(workspace_switch_accelerator "$index")"
     [[ -z "$existing" ]] && continue
@@ -67,7 +67,7 @@ workspace_validate_switch_candidate() {
 # every assigned switch chord rather than overriding its switch action.
 workspace_validate_move_modifier() {
   local modifier="$1" index base
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     base="$(workspace_switch_accelerator "$index")"
     [[ -z "$base" ]] && continue
     if ! isc_hotkey_add_modifier "$base" "$modifier" >/dev/null 2>&1; then
@@ -82,17 +82,17 @@ workspace_validate_move_modifier() {
 # configure_workspace_switch_field INDEX - open the framework-owned typed field
 # for one switch binding and persist it for standalone and master installs.
 configure_workspace_switch_field() {
-  local index="$1" key="WORKSPACE_SWITCH_${1}" default_value
+  local index="$1" key="HKS_WORKSPACE_SWITCH_${1}" default_value
   default_value="$(workspace_default_switch "$index")"
-  WORKSPACE_FIELD_INDEX="$index" \
-    isc_prompt_hotkey_field "$WORKSPACE_HOTKEY_CONFIG" "$key" \
+  HKS_WORKSPACE_FIELD_INDEX="$index" \
+    isc_prompt_hotkey_field "$HKS_WORKSPACE_HOTKEY_CONFIG" "$key" \
       "Switch to workspace $index" "$default_value" workspace_validate_switch_candidate
 }
 
 # configure_workspace_move_modifier_field - open the one shared modifier field.
 configure_workspace_move_modifier_field() {
-  isc_prompt_modifier_field "$WORKSPACE_HOTKEY_CONFIG" WORKSPACE_MOVE_MODIFIER \
-    "Move window to workspace modifier" "$WORKSPACE_MOVE_MODIFIER" \
+  isc_prompt_modifier_field "$HKS_WORKSPACE_HOTKEY_CONFIG" HKS_WORKSPACE_MOVE_MODIFIER \
+    "Move window to workspace modifier" "$HKS_WORKSPACE_MOVE_MODIFIER" \
     workspace_validate_move_modifier
 }
 

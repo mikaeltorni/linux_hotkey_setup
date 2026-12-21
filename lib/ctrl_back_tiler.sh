@@ -17,7 +17,7 @@ select_input_device() {
   if [ "$(id -un)" = "$TARGET_USER" ]; then
     device_list="$(lhs_bin list-pointers 2>/dev/null)" || device_list=""
   elif ensure_lhs_bin; then
-    device_list="$(run_as_target "$LHS_BIN" list-pointers 2>/dev/null)" || device_list=""
+    device_list="$(run_as_target "$HKS_BIN" list-pointers 2>/dev/null)" || device_list=""
   else
     device_list=""
   fi
@@ -29,9 +29,9 @@ select_input_device() {
   if [ ! -t 0 ]; then
     local default_selected
     default_selected="$(echo "$device_list" | head -1)"
-    SELECTED_INPUT_DEVICE="${default_selected%%|*}"
+    HKS_SELECTED_INPUT_DEVICE="${default_selected%%|*}"
     SELECTED_INPUT_DEVICE_NAME="${default_selected##*|}"
-    msg "Non-interactive mode detected; auto-selecting: $SELECTED_INPUT_DEVICE_NAME ($SELECTED_INPUT_DEVICE)"
+    msg "Non-interactive mode detected; auto-selecting: $SELECTED_INPUT_DEVICE_NAME ($HKS_SELECTED_INPUT_DEVICE)"
     printf '0\n' >&2
     return 0
   fi
@@ -46,15 +46,15 @@ select_input_device() {
   if [[ "$selection" =~ ^[0-9]+$ ]] && [ "$selection" -lt "$idx" ]; then
     local selected
     selected="$(echo "$device_list" | sed -n "$((selection + 1))p")"
-    SELECTED_INPUT_DEVICE="${selected%%|*}"
+    HKS_SELECTED_INPUT_DEVICE="${selected%%|*}"
     SELECTED_INPUT_DEVICE_NAME="${selected##*|}"
-    msg "Selected: $SELECTED_INPUT_DEVICE_NAME ($SELECTED_INPUT_DEVICE)"
+    msg "Selected: $SELECTED_INPUT_DEVICE_NAME ($HKS_SELECTED_INPUT_DEVICE)"
     printf '0\n' >&2
     return 0
   fi
   local fallback_selected
   fallback_selected="$(echo "$device_list" | head -1)"
-  SELECTED_INPUT_DEVICE="${fallback_selected%%|*}"
+  HKS_SELECTED_INPUT_DEVICE="${fallback_selected%%|*}"
   SELECTED_INPUT_DEVICE_NAME="${fallback_selected##*|}"
   msg "No valid selection; using first detected: $SELECTED_INPUT_DEVICE_NAME"
   printf '0\n' >&2
@@ -67,6 +67,39 @@ WINDOW_PLACEMENT_TILING_BUTTON_DEFAULT="BTN_BACK"
 WINDOW_PLACEMENT_TILING_SERVICE="window-placement-tiling.service"
 WINDOW_PLACEMENT_TILING_LEGACY_SERVICE="ctrl-back-window-tiler.service"
 
+# hks_notice_existing_env_var VAR [EXTRA_FILE...] — Print a notice when VAR
+# already exists in the user's system before the installer writes it into a
+# systemd unit. Checks the current environment, the target user's shell rc
+# files, /etc/environment, the systemd user environment, and any extra files
+# (e.g. an existing unit) given as extra arguments. Best-effort: never fails.
+# Args: $1 — variable name; $@ — extra files to grep for "VAR=" lines.
+hks_notice_existing_env_var() {
+  local var="$1"; shift
+  local where value
+  if [[ -n "${!var:-}" ]]; then
+    msg "Notice: $var already exists in the current environment (${!var}) - the installer will overwrite it in the service unit"
+  fi
+  local rc
+  for rc in "$TARGET_HOME/.bashrc" "$TARGET_HOME/.profile" "$TARGET_HOME/.zshrc" /etc/environment; do
+    if [ -f "$rc" ] && grep -qE "^[[:space:]]*(export[[:space:]]+)?$var=" "$rc" 2>/dev/null; then
+      value="$(grep -E "^[[:space:]]*(export[[:space:]]+)?$var=" "$rc" 2>/dev/null | tail -1 | sed -E "s/^[[:space:]]*(export[[:space:]]+)?$var=//")"
+      msg "Notice: $var already exists in $rc ($value) - the installer will overwrite it in the service unit"
+    fi
+  done
+  if command -v systemctl >/dev/null 2>&1; then
+    if value="$(run_as_target systemctl --user show-environment 2>/dev/null | grep -E "^$var=" | tail -1 | sed -E "s/^$var=//")" && [ -n "$value" ]; then
+      msg "Notice: $var already exists in the systemd user environment ($value) - the installer will overwrite it in the service unit"
+    fi
+  fi
+  local extra
+  for extra in "$@"; do
+    if [ -f "$extra" ] && grep -qE "^Environment=$var=" "$extra" 2>/dev/null; then
+      value="$(grep -E "^Environment=$var=" "$extra" 2>/dev/null | tail -1 | sed -E "s/^Environment=$var=//")"
+      msg "Notice: $var already exists in $extra ($value) - the installer will overwrite it"
+    fi
+  done
+}
+
 # configure_window_placement_tiling_service — Install the window-placement
 # tiling service (formerly the "Ctrl+Back window tiler"): a pointer-driven
 # service that half-tiles the focused window when a configurable modifier is held
@@ -76,15 +109,15 @@ WINDOW_PLACEMENT_TILING_LEGACY_SERVICE="ctrl-back-window-tiler.service"
 # the keyboard B/F stand-ins. Pins the unit to the device chosen by
 # select_input_device and migrates any legacy ctrl-back-window-tiler unit.
 # Deploys `lhs-tools` and starts `lhs-tools tiler`. Takes no arguments; reads
-# SELECTED_INPUT_DEVICE.
+# HKS_SELECTED_INPUT_DEVICE.
 configure_window_placement_tiling_service() {
   msg "Installing window placement tiling service"
 
   # Device selection belongs to this component alone: only prompt/detect when
   # the service is actually being installed, and only when a caller (or test)
-  # hasn't already pinned SELECTED_INPUT_DEVICE. A missing device is a clean
+  # hasn't already pinned HKS_SELECTED_INPUT_DEVICE. A missing device is a clean
   # skip, not an installer failure.
-  if [[ -z "${SELECTED_INPUT_DEVICE:-}" ]]; then
+  if [[ -z "${HKS_SELECTED_INPUT_DEVICE:-}" ]]; then
     if ! select_input_device; then
       msg "No pointing device with a back button detected; skipping window placement tiling service."
       return 0
@@ -94,7 +127,7 @@ configure_window_placement_tiling_service() {
   # Capture the trigger (modifier + mouse Back/Forward) in mouse mode. The shared
   # engine returns "MOD[+MOD]|EVENT"; fall back to the Ctrl+Back default.
   local trigger modifier button
-  trigger="$(isc_capture_hotkey WINDOW_PLACEMENT_TILING_TRIGGER \
+  trigger="$(isc_capture_hotkey HKS_WINDOW_PLACEMENT_TILING_TRIGGER \
     "${WINDOW_PLACEMENT_TILING_MODIFIER_DEFAULT}|${WINDOW_PLACEMENT_TILING_BUTTON_DEFAULT}" \
     "window placement tiling trigger" --mouse)"
   modifier="${trigger%%|*}"
@@ -107,7 +140,7 @@ configure_window_placement_tiling_service() {
     msg "lhs-tools binary missing; skipping window placement tiling service."
     return 0
   fi
-  local bin_source="$LHS_BIN"
+  local bin_source="$HKS_BIN"
   local bin_target="$TARGET_HOME/.local/bin/lhs-tools"
   local service_target="$TARGET_HOME/.config/systemd/user/$WINDOW_PLACEMENT_TILING_SERVICE"
 
@@ -118,7 +151,13 @@ configure_window_placement_tiling_service() {
     run_as_target rm -f "$legacy_target"
   fi
 
-  local device_filter="${SELECTED_INPUT_DEVICE:-}"
+  local device_filter="${HKS_SELECTED_INPUT_DEVICE:-}"
+  # Notify before writing the unit environment: each of these variables may
+  # already exist in the user's shell rc files, /etc/environment, the systemd
+  # user environment, the current environment, or a previous unit.
+  hks_notice_existing_env_var HKS_CTRL_BACK_TILE_DEVICE "$service_target"
+  hks_notice_existing_env_var HKS_WINDOW_PLACEMENT_TILE_MODIFIER "$service_target"
+  hks_notice_existing_env_var HKS_WINDOW_PLACEMENT_TILE_BUTTON "$service_target"
   run_as_target mkdir -p "$(dirname "$service_target")" "$(dirname "$bin_target")"
   if is_root; then
     install -D -m 0755 -o "$TARGET_USER" -g "$TARGET_USER" "$bin_source" "$bin_target"
@@ -144,9 +183,9 @@ RestartSec=2
 MemoryHigh=32M
 MemoryMax=64M
 MemorySwapMax=0
-Environment=CTRL_BACK_TILE_DEVICE=${device_filter:-}
-Environment=WINDOW_PLACEMENT_TILE_MODIFIER=${modifier}
-Environment=WINDOW_PLACEMENT_TILE_BUTTON=${button}
+Environment=HKS_CTRL_BACK_TILE_DEVICE=${device_filter:-}
+Environment=HKS_WINDOW_PLACEMENT_TILE_MODIFIER=${modifier}
+Environment=HKS_WINDOW_PLACEMENT_TILE_BUTTON=${button}
 
 [Install]
 WantedBy=default.target

@@ -109,7 +109,7 @@ pub fn format_strv(values: &[String]) -> String {
     format!("[{}]", parts.join(", "))
 }
 
-/// CLI entry: `append|remove <value>` reading `CURRENT` from the environment.
+/// CLI entry: `append|remove <value>` reading `HKS_CURRENT` from the environment.
 ///
 /// # Returns
 /// `0` after printing the serialized array. `2` on usage errors.
@@ -121,7 +121,7 @@ pub fn run(args: &[String]) -> i32 {
     }
     let action = &args[0];
     let value = &args[1];
-    let current = env::var("CURRENT").unwrap_or_default();
+    let current = env::var("HKS_CURRENT").unwrap_or_default();
     logging::info(format!("lhs-tools {action} value={value}"));
     let result = if action == "append" {
         append_strv(Some(&current), value)

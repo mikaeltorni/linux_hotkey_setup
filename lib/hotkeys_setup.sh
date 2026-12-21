@@ -31,19 +31,19 @@ HOTKEYS_SETUP_DIR="$(cd "$HOTKEYS_SETUP_LIB_DIR/.." && pwd)"
 : "${USER_BUS:=unix:path=${RUNTIME_DIR}/bus}"
 : "${SESSION_TYPE:=${XDG_SESSION_TYPE:-unknown}}"
 : "${APT_UPDATED:=0}"
-# Eight static numbered workspaces. WORKSPACE_COUNT is the GNOME workspace
-# count; WORKSPACE_UI_COUNT is how many switch rows the installer offers.
-: "${WORKSPACE_COUNT:=8}"
-: "${WORKSPACE_UI_COUNT:=8}"
+# Eight static numbered workspaces. HKS_WORKSPACE_COUNT is the GNOME workspace
+# count; HKS_WORKSPACE_UI_COUNT is how many switch rows the installer offers.
+: "${HKS_WORKSPACE_COUNT:=8}"
+: "${HKS_WORKSPACE_UI_COUNT:=8}"
 
-SCREENSHOT_UI_BINDINGS=("${SCREENSHOT_UI_BINDINGS[@]:-<Shift><Super>s}")
-SCREENSHOT_QUICK_BINDINGS=("${SCREENSHOT_QUICK_BINDINGS[@]:-Print}")
-OVERVIEW_BINDINGS=("${OVERVIEW_BINDINGS[@]:-<Super>Tab}")
-WORKSPACE_SWITCH_BINDINGS=("${WORKSPACE_SWITCH_BINDINGS[@]:-1:<Super>Z}" "${WORKSPACE_SWITCH_BINDINGS[@]:1}")
-SUPER_ARROW_MOVE_BINDINGS=("${SUPER_ARROW_MOVE_BINDINGS[@]:-move-to-workspace-left:<Super><Shift>Left}" "${SUPER_ARROW_MOVE_BINDINGS[@]:1}")
+HKS_SCREENSHOT_UI_BINDINGS=("${HKS_SCREENSHOT_UI_BINDINGS[@]:-<Shift><Super>s}")
+HKS_SCREENSHOT_QUICK_BINDINGS=("${HKS_SCREENSHOT_QUICK_BINDINGS[@]:-Print}")
+HKS_OVERVIEW_BINDINGS=("${HKS_OVERVIEW_BINDINGS[@]:-<Super>Tab}")
+HKS_WORKSPACE_SWITCH_BINDINGS=("${HKS_WORKSPACE_SWITCH_BINDINGS[@]:-1:<Super>Z}" "${HKS_WORKSPACE_SWITCH_BINDINGS[@]:1}")
+HKS_SUPER_ARROW_MOVE_BINDINGS=("${HKS_SUPER_ARROW_MOVE_BINDINGS[@]:-move-to-workspace-left:<Super><Shift>Left}" "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]:1}")
 
-if [ "${#WORKSPACE_SWITCH_BINDINGS[@]}" -eq 1 ]; then
-  WORKSPACE_SWITCH_BINDINGS=(
+if [ "${#HKS_WORKSPACE_SWITCH_BINDINGS[@]}" -eq 1 ]; then
+  HKS_WORKSPACE_SWITCH_BINDINGS=(
     "1:<Super>Z"
     "2:<Super>X"
     "3:<Super>C"
@@ -55,8 +55,8 @@ if [ "${#WORKSPACE_SWITCH_BINDINGS[@]}" -eq 1 ]; then
   )
 fi
 
-if [ "${#SUPER_ARROW_MOVE_BINDINGS[@]}" -eq 1 ]; then
-  SUPER_ARROW_MOVE_BINDINGS=(
+if [ "${#HKS_SUPER_ARROW_MOVE_BINDINGS[@]}" -eq 1 ]; then
+  HKS_SUPER_ARROW_MOVE_BINDINGS=(
     "move-to-workspace-left:<Super><Shift>Left"
     "move-to-workspace-right:<Super><Shift>Right"
     "move-to-workspace-down:<Super><Shift>Down"
@@ -203,20 +203,20 @@ configure_screenshot_binding() {
 
   # The screenshot is a single hotkey. Show the default (Super+Shift+S) and let
   # the user press their own via the shared capture UI (Backspace removes the
-  # last input). SCREENSHOT_HOTKEY overrides it non-interactively.
+  # last input). HKS_SCREENSHOT_HOTKEY overrides it non-interactively.
   local screenshot_accel
   ISC_HOTKEY_CONFLICTS_FN=hotkey_wm_conflict_candidates \
-    screenshot_accel="$(isc_capture_hotkey SCREENSHOT_HOTKEY "${SCREENSHOT_UI_BINDINGS[0]:-<Shift><Super>s}" "screenshot")"
-  SCREENSHOT_UI_BINDINGS=("$screenshot_accel")
+    screenshot_accel="$(isc_capture_hotkey HKS_SCREENSHOT_HOTKEY "${HKS_SCREENSHOT_UI_BINDINGS[0]:-<Shift><Super>s}" "screenshot")"
+  HKS_SCREENSHOT_UI_BINDINGS=("$screenshot_accel")
   msg "Binding screenshot UI to $screenshot_accel and Print to quick screenshot"
 
-  set_gsettings_strv_if_key_exists org.gnome.shell.keybindings show-screenshot-ui "${SCREENSHOT_UI_BINDINGS[@]}"
-  set_gsettings_strv_if_key_exists org.gnome.shell.keybindings screenshot "${SCREENSHOT_QUICK_BINDINGS[@]}"
+  set_gsettings_strv_if_key_exists org.gnome.shell.keybindings show-screenshot-ui "${HKS_SCREENSHOT_UI_BINDINGS[@]}"
+  set_gsettings_strv_if_key_exists org.gnome.shell.keybindings screenshot "${HKS_SCREENSHOT_QUICK_BINDINGS[@]}"
   # Leave screen recording (Shift+Super+R) unbound so it cannot shadow our
   # move-to-workspace-8 hotkey.
   set_gsettings_strv_if_key_exists org.gnome.shell.keybindings show-screen-recording-ui
-  set_gsettings_strv_if_key_exists org.gnome.settings-daemon.plugins.media-keys screenshot "${SCREENSHOT_QUICK_BINDINGS[@]}"
-  set_gsettings_strv_if_key_exists org.gnome.settings-daemon.plugins.media-keys screenshot-clip "${SCREENSHOT_QUICK_BINDINGS[@]}"
+  set_gsettings_strv_if_key_exists org.gnome.settings-daemon.plugins.media-keys screenshot "${HKS_SCREENSHOT_QUICK_BINDINGS[@]}"
+  set_gsettings_strv_if_key_exists org.gnome.settings-daemon.plugins.media-keys screenshot-clip "${HKS_SCREENSHOT_QUICK_BINDINGS[@]}"
 
   remove_gsettings_list org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$old_custom_screenshot_path"
   user_gsettings set org.gnome.settings-daemon.plugins.media-keys.custom-keybinding:"$old_custom_screenshot_path" binding "''" || true
@@ -268,17 +268,17 @@ configure_workspace_behavior() {
     done
   fi
   user_gsettings set org.gnome.mutter dynamic-workspaces false
-  user_gsettings set org.gnome.desktop.wm.preferences num-workspaces "$WORKSPACE_COUNT"
+  user_gsettings set org.gnome.desktop.wm.preferences num-workspaces "$HKS_WORKSPACE_COUNT"
   unbind_workspace_add_keybindings
 
   local entry key binding
-  for entry in "${SUPER_ARROW_MOVE_BINDINGS[@]}"; do
+  for entry in "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]}"; do
     key="${entry%%:*}"
     binding="${entry##*:}"
     set_gsettings_strv org.gnome.desktop.wm.keybindings "$key" "$binding"
   done
 
-  set_gsettings_strv org.gnome.shell.keybindings toggle-overview "${OVERVIEW_BINDINGS[@]}"
+  set_gsettings_strv org.gnome.shell.keybindings toggle-overview "${HKS_OVERVIEW_BINDINGS[@]}"
   set_gsettings_strv org.gnome.shell.keybindings toggle-application-view
   set_gsettings_strv org.gnome.shell.keybindings toggle-quick-settings
   user_gsettings set org.gnome.mutter overlay-key ''
@@ -326,7 +326,7 @@ configure_workspace_switch_9() { configure_workspace_switch_binding 9; }
 configure_workspace_move_modifier() {
   local index move_accel
   msg "Applying workspace move modifier: $(workspace_move_modifier)"
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     move_accel="$(workspace_move_accelerator "$index")" || return 1
     set_gsettings_strv org.gnome.desktop.wm.keybindings "move-to-workspace-${index}" "$move_accel"
   done
@@ -338,7 +338,7 @@ configure_workspace_move_modifier() {
 configure_workspace_keys() {
   local index
   configure_workspace_behavior
-  for ((index = 1; index <= WORKSPACE_UI_COUNT; index++)); do
+  for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
     configure_workspace_switch_binding "$index"
   done
 }

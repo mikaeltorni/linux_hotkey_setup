@@ -5,14 +5,14 @@
 # via scripts/build_lhs_tools.sh.
 #
 # Public functions:
-#   ensure_lhs_bin  — build/locate dist/lhs-tools; sets LHS_BIN
+#   ensure_lhs_bin  — build/locate dist/lhs-tools; sets HKS_BIN
 #   lhs_bin         — ensure_lhs_bin then run it with "$@"
 
-# ensure_lhs_bin — Locate or build dist/lhs-tools; export LHS_BIN.
+# ensure_lhs_bin — Locate or build dist/lhs-tools; export HKS_BIN.
 ensure_lhs_bin() {
   local build_script bin
   build_script="${SCRIPT_DIR:-${HOTKEYS_SETUP_DIR:?SCRIPT_DIR unset}}/scripts/build_lhs_tools.sh"
-  if [ -n "${LHS_BIN:-}" ] && [ -x "$LHS_BIN" ]; then
+  if [ -n "${HKS_BIN:-}" ] && [ -x "$HKS_BIN" ]; then
     return 0
   fi
   if [ ! -x "$build_script" ]; then
@@ -24,12 +24,12 @@ ensure_lhs_bin() {
     return 1
   fi
   bin="$(bash "$build_script" --print)" || return 1
-  LHS_BIN="$bin"
-  export LHS_BIN
+  HKS_BIN="$bin"
+  export HKS_BIN
 }
 
 # lhs_bin — Run the helper CLI.
 lhs_bin() {
   ensure_lhs_bin || return 1
-  "$LHS_BIN" "$@"
+  "$HKS_BIN" "$@"
 }

@@ -157,7 +157,7 @@ fn drain_ready_events(
 /// Drop all watch state after a device read failure.
 ///
 /// # Arguments
-///     target: Configured `CTRL_BACK_TILE_DEVICE` value.
+///     target: Configured `HKS_CTRL_BACK_TILE_DEVICE` value.
 ///     pointer_path: Selected pointer path, cleared when no device is configured.
 ///     watched: Watch list to clear.
 ///     logic: Tiler state whose stale modifier keys are dropped.
@@ -182,7 +182,7 @@ fn handle_disconnect(
 /// Run the tiler service until the process is stopped.
 pub fn run() -> ! {
     logging::service("INFO", "running in direct D-Bus mode");
-    let target = env::var("CTRL_BACK_TILE_DEVICE").unwrap_or_default();
+    let target = env::var("HKS_CTRL_BACK_TILE_DEVICE").unwrap_or_default();
     let mut logic = TilerLogic {
         ctrl_codes: configured_modifier_codes(),
         back_codes: configured_button_codes(),
@@ -356,7 +356,7 @@ pub fn sync_pointer_grabs(watched: &mut [Watched], logic: &TilerLogic, relay_ava
 /// Resolve which pointer the rescan should watch.
 ///
 /// # Arguments
-///     target: Configured `CTRL_BACK_TILE_DEVICE` value.
+///     target: Configured `HKS_CTRL_BACK_TILE_DEVICE` value.
 ///     pointer_path: Currently selected pointer, updated in place.
 ///     enumerated: Sorted open device list.
 ///     paths: Stringified paths of the enumerated devices.

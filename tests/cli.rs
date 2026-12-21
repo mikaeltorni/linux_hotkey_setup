@@ -10,7 +10,7 @@ fn bin() -> Command {
 fn append_and_remove_round_trip() {
     let added = bin()
         .args(["append", "linux-hotkey-setup@local"])
-        .env("CURRENT", "['a']")
+        .env("HKS_CURRENT", "['a']")
         .output()
         .expect("append");
     assert!(
@@ -24,7 +24,7 @@ fn append_and_remove_round_trip() {
 
     let removed = bin()
         .args(["remove", "linux-hotkey-setup@local"])
-        .env("CURRENT", "['a', 'linux-hotkey-setup@local']")
+        .env("HKS_CURRENT", "['a', 'linux-hotkey-setup@local']")
         .output()
         .expect("remove");
     assert!(removed.status.success());

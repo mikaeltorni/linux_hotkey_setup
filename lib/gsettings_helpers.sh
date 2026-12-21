@@ -58,7 +58,7 @@ set_gsettings_strv_if_key_exists() {
 append_gsettings_list() {
   local schema="$1" key="$2" value="$3" current new_value
   current="$(user_gsettings get "$schema" "$key" 2>/dev/null || printf '[]')"
-  new_value="$(CURRENT="$current" lhs_bin append "$value")"
+  new_value="$(HKS_CURRENT="$current" lhs_bin append "$value")"
   user_gsettings set "$schema" "$key" "$new_value"
 }
 
@@ -68,7 +68,7 @@ append_gsettings_list() {
 remove_gsettings_list() {
   local schema="$1" key="$2" value="$3" current new_value
   current="$(user_gsettings get "$schema" "$key" 2>/dev/null || printf '[]')"
-  new_value="$(CURRENT="$current" lhs_bin remove "$value")"
+  new_value="$(HKS_CURRENT="$current" lhs_bin remove "$value")"
   user_gsettings set "$schema" "$key" "$new_value"
 }
 
