@@ -100,6 +100,63 @@ hks_notice_existing_env_var() {
   done
 }
 
+# Disable and remove the legacy ctrl-back-window-tiler unit, if installed.
+# Parameters: none; reads TARGET_HOME.
+# Returns: zero after migration or when no legacy unit exists.
+migrate_legacy_window_placement_service() {
+  local legacy_target="$TARGET_HOME/.config/systemd/user/$WINDOW_PLACEMENT_TILING_LEGACY_SERVICE"
+  if [ -f "$legacy_target" ]; then
+    run_as_target systemctl --user disable --now "$WINDOW_PLACEMENT_TILING_LEGACY_SERVICE" 2>/dev/null || true
+    run_as_target rm -f "$legacy_target"
+  fi
+}
+
+# Install the tiler binary for the target user and drop its Python predecessors.
+# Parameters: $1 - built binary; $2 - installed path.
+# Returns: zero on success, otherwise the failing install status.
+install_window_placement_binary() {
+  local bin_source="$1" bin_target="$2"
+  if is_root; then
+    install -D -m 0755 -o "$TARGET_USER" -g "$TARGET_USER" "$bin_source" "$bin_target"
+  else
+    install -D -m 0755 "$bin_source" "$bin_target"
+  fi
+  run_as_target rm -f \
+    "$TARGET_HOME/.local/bin/ctrl_back_tile_right.py" \
+    "$TARGET_HOME/.local/bin/hotkey_logging_utils.py"
+}
+
+# Write the tiler's systemd user unit.
+# Parameters: $1 - unit path; $2 - installed binary; $3 - pinned device or empty;
+#   $4 - trigger modifier; $5 - trigger mouse button.
+# Returns: zero on success, otherwise the write status.
+write_window_placement_unit() {
+  local service_target="$1" bin_target="$2" device_filter="$3" modifier="$4" button="$5"
+  run_as_target tee "$service_target" >/dev/null <<EOF
+[Unit]
+Description=Window placement tiling (modifier + mouse button half-tiler)
+After=graphical-session.target
+PartOf=graphical-session.target
+StartLimitIntervalSec=60
+StartLimitBurst=3
+
+[Service]
+Type=simple
+ExecStart=$bin_target tiler
+Restart=on-failure
+RestartSec=2
+MemoryHigh=32M
+MemoryMax=64M
+MemorySwapMax=0
+Environment=HKS_CTRL_BACK_TILE_DEVICE=${device_filter:-}
+Environment=HKS_WINDOW_PLACEMENT_TILE_MODIFIER=${modifier}
+Environment=HKS_WINDOW_PLACEMENT_TILE_BUTTON=${button}
+
+[Install]
+WantedBy=default.target
+EOF
+}
+
 # configure_window_placement_tiling_service — Install the window-placement
 # tiling service (formerly the "Ctrl+Back window tiler"): a pointer-driven
 # service that half-tiles the focused window when a configurable modifier is held
@@ -144,14 +201,8 @@ configure_window_placement_tiling_service() {
   local bin_target="$TARGET_HOME/.local/bin/lhs-tools"
   local service_target="$TARGET_HOME/.config/systemd/user/$WINDOW_PLACEMENT_TILING_SERVICE"
 
-  # Migrate any legacy ctrl-back-window-tiler unit to the renamed service.
-  local legacy_target="$TARGET_HOME/.config/systemd/user/$WINDOW_PLACEMENT_TILING_LEGACY_SERVICE"
-  if [ -f "$legacy_target" ]; then
-    run_as_target systemctl --user disable --now "$WINDOW_PLACEMENT_TILING_LEGACY_SERVICE" 2>/dev/null || true
-    run_as_target rm -f "$legacy_target"
-  fi
+  migrate_legacy_window_placement_service
 
-  local device_filter="${HKS_SELECTED_INPUT_DEVICE:-}"
   # Notify before writing the unit environment: each of these variables may
   # already exist in the user's shell rc files, /etc/environment, the systemd
   # user environment, the current environment, or a previous unit.
@@ -159,37 +210,9 @@ configure_window_placement_tiling_service() {
   hks_notice_existing_env_var HKS_WINDOW_PLACEMENT_TILE_MODIFIER "$service_target"
   hks_notice_existing_env_var HKS_WINDOW_PLACEMENT_TILE_BUTTON "$service_target"
   run_as_target mkdir -p "$(dirname "$service_target")" "$(dirname "$bin_target")"
-  if is_root; then
-    install -D -m 0755 -o "$TARGET_USER" -g "$TARGET_USER" "$bin_source" "$bin_target"
-  else
-    install -D -m 0755 "$bin_source" "$bin_target"
-  fi
-  run_as_target rm -f \
-    "$TARGET_HOME/.local/bin/ctrl_back_tile_right.py" \
-    "$TARGET_HOME/.local/bin/hotkey_logging_utils.py"
-  run_as_target tee "$service_target" >/dev/null <<EOF
-[Unit]
-Description=Window placement tiling (modifier + mouse button half-tiler)
-After=graphical-session.target
-PartOf=graphical-session.target
-StartLimitIntervalSec=60
-StartLimitBurst=3
-
-[Service]
-Type=simple
-ExecStart=$bin_target tiler
-Restart=on-failure
-RestartSec=2
-MemoryHigh=32M
-MemoryMax=64M
-MemorySwapMax=0
-Environment=HKS_CTRL_BACK_TILE_DEVICE=${device_filter:-}
-Environment=HKS_WINDOW_PLACEMENT_TILE_MODIFIER=${modifier}
-Environment=HKS_WINDOW_PLACEMENT_TILE_BUTTON=${button}
-
-[Install]
-WantedBy=default.target
-EOF
+  install_window_placement_binary "$bin_source" "$bin_target"
+  write_window_placement_unit "$service_target" "$bin_target" \
+    "${HKS_SELECTED_INPUT_DEVICE:-}" "$modifier" "$button"
   reload_systemd_daemon
   enable_systemd_service "$WINDOW_PLACEMENT_TILING_SERVICE"
 }
