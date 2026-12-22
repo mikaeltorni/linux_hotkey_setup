@@ -226,6 +226,7 @@ Before deploying:
 ```bash
 bash -n install.sh lib/hotkeys_setup.sh lib/ctrl_back_tiler.sh lib/gsettings_helpers.sh lib/lifecycle.sh
 cargo test
+bash tests/test_build_target_dir.sh
 python3 -m pytest tests -q
 ```
 
