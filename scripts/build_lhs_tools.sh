@@ -24,6 +24,9 @@ RUST_IMAGE="${HKS_RUST_IMAGE:-rust:1.99.1-bookworm}"
 
 log() { printf '[build_lhs_tools] %s\n' "$*" >&2; }
 
+# shellcheck source=../.installer-support/rust_build_helpers.sh
+source "$REPO_ROOT/.installer-support/rust_build_helpers.sh"
+
 usage() {
   cat >&2 <<'EOF'
 Usage: bash scripts/build_lhs_tools.sh [--print]
@@ -41,64 +44,6 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-# reclaim_build_artifacts_for_invoker — When this script runs under sudo, cargo
-# writes root-owned dist/ and target/. Hand them back to SUDO_USER so a later
-# non-root `bash install.sh` can rebuild without permission errors.
-reclaim_build_artifacts_for_invoker() {
-  local owner
-  [ "$(id -u)" -eq 0 ] || return 0
-  owner="${SUDO_USER:-}"
-  [ -n "$owner" ] && [ "$owner" != root ] || return 0
-  for path in "$DIST_DIR" "$REPO_ROOT/target" "$REPO_ROOT/.cargo-container"; do
-    [ -e "$path" ] || continue
-    if ! chown -R "$owner:$owner" "$path"; then
-      log "ERROR: could not chown $path to $owner (sudo-built artifacts would block later non-root rebuilds)"
-      return 1
-    fi
-  done
-}
-
-have_binary() { [ -x "$1" ]; }
-
-sources_newer_than_dist() {
-  local bin="$DIST_BIN" newest
-  [ -f "$bin" ] || return 0
-  newest="$(find "$REPO_ROOT/src" "$REPO_ROOT/Cargo.toml" "$REPO_ROOT/Cargo.lock" \
-    -type f -newer "$bin" 2>/dev/null | head -1 || true)"
-  [ -n "$newest" ]
-}
-
-dist_is_fresh() {
-  have_binary "$DIST_BIN" && ! sources_newer_than_dist
-}
-
-# ensure_cargo_on_path — Prefer rustup cargo when present. When HOME is a
-# sandbox (installer tests) or /root (sudo), the rustup proxy on PATH still
-# needs the real user's CARGO_HOME/RUSTUP_HOME or it reports "no default
-# toolchain".
-ensure_cargo_on_path() {
-  if [ -x "$HOME/.cargo/bin/cargo" ]; then
-    # shellcheck disable=SC1091
-    [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
-    export PATH="$HOME/.cargo/bin:$PATH"
-  fi
-  if ! command -v cargo >/dev/null 2>&1; then
-    return 1
-  fi
-  if [ -z "${RUSTUP_HOME:-}" ] && [ ! -d "$HOME/.rustup" ]; then
-    local cargo_bin cargo_root rustup_dir
-    cargo_bin="$(command -v cargo)"
-    cargo_root="$(cd "$(dirname "$cargo_bin")/.." && pwd)"
-    rustup_dir="$(cd "$cargo_root/../.rustup" 2>/dev/null && pwd || true)"
-    if [ -d "$rustup_dir" ]; then
-      export CARGO_HOME="${CARGO_HOME:-$cargo_root}"
-      export RUSTUP_HOME="$rustup_dir"
-      log "Using rustup toolchain at $RUSTUP_HOME (HOME has no .rustup)"
-    fi
-  fi
-  command -v cargo >/dev/null 2>&1
-}
-
 build_with_cargo() {
   log "Building with local cargo…"
   (
@@ -107,16 +52,6 @@ build_with_cargo() {
     mkdir -p "$DIST_DIR"
     install -m 0755 "${CARGO_TARGET_DIR:-target}/release/lhs-tools" "$DIST_BIN"
   )
-}
-
-container_engine() {
-  if command -v docker >/dev/null 2>&1; then
-    printf '%s\n' docker
-  elif command -v podman >/dev/null 2>&1; then
-    printf '%s\n' podman
-  else
-    return 1
-  fi
 }
 
 build_with_container() {
