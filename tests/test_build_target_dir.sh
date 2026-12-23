@@ -7,6 +7,8 @@ fixture="$(mktemp -d)"
 trap 'rm -rf -- "$fixture"' EXIT
 mkdir -p "$fixture/repo/scripts" "$fixture/bin"
 cp "$root/scripts/build_lhs_tools.sh" "$fixture/repo/scripts/"
+mkdir -p "$fixture/repo/.installer-support"
+cp "$root/.installer-support/rust_build_helpers.sh" "$fixture/repo/.installer-support/"
 cat > "$fixture/bin/cargo" <<'CARGO'
 #!/usr/bin/env bash
 set -euo pipefail
