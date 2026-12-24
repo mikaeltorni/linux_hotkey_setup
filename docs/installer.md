@@ -64,6 +64,61 @@ uses a live check where deterministic and otherwise an install receipt under
 `${XDG_STATE_HOME:-~/.local/state}/isc/receipts/`; a component without a reversal
 step simply clears that receipt on uninstall.
 
+## What the installer changes
+
+| What | Where |
+| --- | --- |
+| Screenshot, workspace and navigation shortcuts | Your GNOME settings. See [every setting](configuration.md#gnome-settings-the-installer-changes). |
+| Workspace shortcuts you chose | `~/.config/linux-hotkey-setup/workspace-hotkeys.conf` |
+| Mouse tiling service (`window_placement_tiling` only) | `~/.config/systemd/user/window-placement-tiling.service` |
+| Mouse tiling program (`window_placement_tiling` only) | `~/.local/bin/lhs-tools` |
+| Which components are installed | `~/.local/state/isc/receipts/` |
+
+The installer replaces the current values of these GNOME settings. It does not save your old values, so note any custom shortcuts first.
+
+Run the installer as your normal desktop user. It does not install system packages, and no step needs `sudo` at present.
+
+Shortcuts apply at once. You do not need to log out, even though the installer's last message mentions it.
+
+### Allow access to the mouse
+
+Mouse tiling needs your user to read `/dev/input/event*` and write to `/dev/uinput`. This installer does not grant that access. [Linux Keyboard Workflows](https://github.com/mikaeltorni/linux_keyboard_workflows) sets it up as part of its own install. Log out and back in after your access changes, then run:
+
+```bash
+bash install.sh --reconfigure window_placement_tiling
+```
+
+## Update
+
+```bash
+git pull
+bash install.sh --detect
+bash install.sh --reconfigure screenshot,workspace_behavior
+```
+
+List the components you use in the last command. Your saved workspace shortcuts are kept. Set any other custom shortcut again in front of the command, for example `HKS_SCREENSHOT_HOTKEY='<Super>p'`; otherwise it returns to its default.
+
+## Remove everything
+
+```bash
+bash install.sh --uninstall screenshot,workspace_behavior,workspace_switch_1,workspace_switch_2,workspace_switch_3,workspace_switch_4,workspace_switch_5,workspace_switch_6,workspace_switch_7,workspace_switch_8,workspace_move_modifier,window_placement_tiling
+rm -r ~/.config/linux-hotkey-setup
+```
+
+This removes the mouse tiling service and program, and resets most of the changed settings to GNOME's defaults. It cannot bring back custom values you had before.
+
+The uninstaller leaves a few GNOME shortcuts changed: the screenshot tool, screen recording, and the workspace shortcuts the installer had cleared. Reset them with:
+
+```bash
+gsettings reset org.gnome.shell.keybindings show-screenshot-ui
+gsettings reset org.gnome.shell.keybindings show-screen-recording-ui
+for key in switch-to-workspace-{last,left,right,up,down,9,10,11,12} move-to-workspace-{last,9,10,11,12}; do
+  gsettings reset org.gnome.desktop.wm.keybindings "$key"
+done
+```
+
+You can then delete the checkout.
+
 ## Installer lifecycle
 
 Run these commands from this checkout. The component IDs printed by discovery

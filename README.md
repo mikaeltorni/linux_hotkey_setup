@@ -72,7 +72,7 @@ All components are on by default. Press Space to toggle one, Enter to install, o
 bash install.sh --select screenshot,workspace_switch_1,workspace_switch_2
 ```
 
-Shortcuts apply immediately; no GNOME Shell restart is needed. Steps that need root are reported, and `sudo bash install.sh` includes them.
+Shortcuts apply immediately; no GNOME Shell restart is needed. No step needs `sudo` at present.
 
 You can also install this project through [Mt_stack](https://github.com/mikaeltorni/mt_stack). From an Mt_stack checkout, preview the commands first, then run it again without `--dry-run`:
 
@@ -85,10 +85,12 @@ Check, update or remove components:
 ```bash
 bash install.sh --detect                        # what is installed
 git pull && bash install.sh --reconfigure screenshot
-bash install.sh --uninstall screenshot          # restore GNOME's default
+bash install.sh --uninstall screenshot          # remove the shortcut
 ```
 
 [Installer commands](docs/installer.md) covers `--all`, `--default`, `--config`, `--export-selection` and the menu keys.
+
+See [what the installer changes](docs/installer.md#what-the-installer-changes) and [how to remove everything](docs/installer.md#remove-everything).
 
 ## Configuration
 
