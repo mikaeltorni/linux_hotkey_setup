@@ -31,7 +31,6 @@ existing unit, and prints a notice if the variable already exists.
 | `HKS_LOG_DIR` | Directory for the `lhs-tools` log file | `<repo>/.log` | read: `src/logging.rs` |
 | `HKS_BIN` | Prebuilt `lhs-tools` binary path (skips the build) | unset (build on demand) | `lib/lhs_bin.sh`, `lib/ctrl_back_tiler.sh` |
 | `HKS_RUST_IMAGE` | Docker image used to build `lhs-tools` | `rust:1.99.1-bookworm` | `scripts/build_lhs_tools.sh` |
-| `HKS_WORKSPACE_FIELD_INDEX` | Workspace field currently being edited (internal hand-off) | `0` | `lib/workspace_hotkey_fields.sh` |
 
 `install.sh` sets these shell arrays itself, so exporting them has no effect:
 `HKS_SCREENSHOT_UI_BINDINGS`, `HKS_SCREENSHOT_QUICK_BINDINGS`,
