@@ -28,7 +28,14 @@ pub fn parse_strv(raw: Option<&str>) -> Vec<String> {
     }
 }
 
-fn pythonish_list(value: &str) -> Option<Vec<String>> {
+/// Parse a quoted list literal such as `['a', "b"]`.
+///
+/// # Parameters
+/// - `value`: list text without the `@as` prefix.
+///
+/// # Returns
+/// The items, or `None` when the text is not a string list.
+pub fn pythonish_list(value: &str) -> Option<Vec<String>> {
     let value = value.trim();
     if !value.starts_with('[') || !value.ends_with(']') {
         return None;

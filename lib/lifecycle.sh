@@ -70,18 +70,7 @@ detect_window_placement_tiling() {
 uninstall_screenshot() {
   msg "Removing screenshot custom shortcut"
   local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom-screenshot/"
-  local current filtered
-  current="$(run_as_target gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings 2>/dev/null || printf '[]')"
-  filtered="$(RMP="$path" python3 - "$current" <<'PY'
-import ast,os,sys
-raw=sys.argv[1].strip() or "[]"
-try:
-  items=ast.literal_eval(raw); items=items if isinstance(items,list) else []
-except Exception: items=[]
-print("["+", ".join("'"+p+"'" for p in items if p!=os.environ["RMP"])+"]")
-PY
-)"
-  run_as_target gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$filtered" 2>/dev/null || true
+  remove_gsettings_list org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$path" 2>/dev/null || true
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot 2>/dev/null || true
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot-clip 2>/dev/null || true
 }
