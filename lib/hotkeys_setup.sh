@@ -127,27 +127,7 @@ hotkey_wm_conflict_candidates() {
   for schema in org.gnome.desktop.wm.keybindings org.gnome.shell.keybindings \
                 org.gnome.mutter.keybindings org.gnome.settings-daemon.plugins.media-keys; do
     run_as_target gsettings list-recursively "$schema" 2>/dev/null
-  done | python3 - <<'PY' 2>/dev/null || true
-import ast, sys
-for line in sys.stdin:
-    line = line.rstrip("\n")
-    if not line.strip():
-        continue
-    # "schema key ['<Accel>', ...]"
-    try:
-        schema, key, raw = line.split(" ", 2)
-    except ValueError:
-        continue
-    try:
-        values = ast.literal_eval(raw)
-    except Exception:
-        continue
-    if not isinstance(values, list):
-        continue
-    for accel in values:
-        if accel:
-            print(f"{schema} {key}\t{accel}")
-PY
+  done | lhs_bin conflicts 2>/dev/null || true
 }
 
 # apt_update_once — Refresh the apt cache the first time only (idempotent across
@@ -319,7 +299,6 @@ configure_workspace_switch_5() { configure_workspace_switch_binding 5; }
 configure_workspace_switch_6() { configure_workspace_switch_binding 6; }
 configure_workspace_switch_7() { configure_workspace_switch_binding 7; }
 configure_workspace_switch_8() { configure_workspace_switch_binding 8; }
-configure_workspace_switch_9() { configure_workspace_switch_binding 9; }
 
 # configure_workspace_move_modifier — Rebuild all move bindings after the one
 # shared move modifier field changes.

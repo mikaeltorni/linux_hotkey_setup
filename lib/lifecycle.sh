@@ -51,7 +51,6 @@ detect_workspace_switch_5() { detect_workspace_switch_binding 5; }
 detect_workspace_switch_6() { detect_workspace_switch_binding 6; }
 detect_workspace_switch_7() { detect_workspace_switch_binding 7; }
 detect_workspace_switch_8() { detect_workspace_switch_binding 8; }
-detect_workspace_switch_9() { detect_workspace_switch_binding 9; }
 detect_workspace_move_modifier() {
   local index expected
   for ((index = 1; index <= HKS_WORKSPACE_UI_COUNT; index++)); do
@@ -70,28 +69,9 @@ detect_window_placement_tiling() {
 uninstall_screenshot() {
   msg "Removing screenshot custom shortcut"
   local path="/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/custom-screenshot/"
-  local current filtered
-  current="$(run_as_target gsettings get org.gnome.settings-daemon.plugins.media-keys custom-keybindings 2>/dev/null || printf '[]')"
-  filtered="$(RMP="$path" python3 - "$current" <<'PY'
-import ast,os,sys
-raw=sys.argv[1].strip() or "[]"
-try:
-  items=ast.literal_eval(raw); items=items if isinstance(items,list) else []
-except Exception: items=[]
-print("["+", ".join("'"+p+"'" for p in items if p!=os.environ["RMP"])+"]")
-PY
-)"
-  run_as_target gsettings set org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$filtered" 2>/dev/null || true
+  remove_gsettings_list org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$path" 2>/dev/null || true
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot 2>/dev/null || true
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot-clip 2>/dev/null || true
-}
-uninstall_workspace_keys() {
-  msg "Resetting numbered workspace switch/move keys"
-  local i
-  for i in 1 2 3 4 5 6 7 8 9; do
-    run_as_target gsettings reset org.gnome.desktop.wm.keybindings "switch-to-workspace-$i" 2>/dev/null || true
-    run_as_target gsettings reset org.gnome.desktop.wm.keybindings "move-to-workspace-$i" 2>/dev/null || true
-  done
 }
 uninstall_workspace_behavior() {
   msg "Resetting static workspace behavior"
@@ -127,7 +107,6 @@ uninstall_workspace_switch_5() { uninstall_workspace_switch_binding 5; }
 uninstall_workspace_switch_6() { uninstall_workspace_switch_binding 6; }
 uninstall_workspace_switch_7() { uninstall_workspace_switch_binding 7; }
 uninstall_workspace_switch_8() { uninstall_workspace_switch_binding 8; }
-uninstall_workspace_switch_9() { uninstall_workspace_switch_binding 9; }
 uninstall_workspace_move_modifier() {
   msg "Resetting all derived workspace move bindings"
   local index

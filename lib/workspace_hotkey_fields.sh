@@ -119,7 +119,6 @@ configure_workspace_switch_field_5() { configure_workspace_switch_field 5; }
 configure_workspace_switch_field_6() { configure_workspace_switch_field 6; }
 configure_workspace_switch_field_7() { configure_workspace_switch_field 7; }
 configure_workspace_switch_field_8() { configure_workspace_switch_field 8; }
-configure_workspace_switch_field_9() { configure_workspace_switch_field 9; }
 workspace_switch_status_1() { workspace_switch_status 1; }
 workspace_switch_status_2() { workspace_switch_status 2; }
 workspace_switch_status_3() { workspace_switch_status 3; }
@@ -128,4 +127,3 @@ workspace_switch_status_5() { workspace_switch_status 5; }
 workspace_switch_status_6() { workspace_switch_status 6; }
 workspace_switch_status_7() { workspace_switch_status 7; }
 workspace_switch_status_8() { workspace_switch_status 8; }
-workspace_switch_status_9() { workspace_switch_status 9; }

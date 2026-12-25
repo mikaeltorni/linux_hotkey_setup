@@ -30,7 +30,7 @@ is migrated automatically). The unit environment carries `HKS_CTRL_BACK_TILE_DEV
 (`busctl … TileRightHalf`).
 
 `lhs-tools` subcommands: `tiler` (run the pointer-relay tiler),
-`list-pointers` (print candidate pointer devices), `append|remove <value>`
+`list-pointers` (print candidate pointer devices), `conflicts` (list current accelerators from `gsettings list-recursively` input), `append|remove <value>`
 (edit a gsettings string array, `HKS_CURRENT=…` env), installed to
 `~/.local/bin/lhs-tools`. On a terminal, `ISC_HOTKEY_INTERACTIVE=1` enables
 press-to-capture for the hotkey fields.

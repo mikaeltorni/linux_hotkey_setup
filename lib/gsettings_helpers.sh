@@ -52,23 +52,13 @@ set_gsettings_strv_if_key_exists() {
   fi
 }
 
-# append_gsettings_list — Append a value to a string-array key, de-duplicating
-# via lhs-tools so re-runs stay idempotent.
-# Args: $1 — schema id; $2 — key name; $3 — value to append.
-append_gsettings_list() {
-  local schema="$1" key="$2" value="$3" current new_value
-  current="$(user_gsettings get "$schema" "$key" 2>/dev/null || printf '[]')"
-  new_value="$(HKS_CURRENT="$current" lhs_bin append "$value")"
-  user_gsettings set "$schema" "$key" "$new_value"
-}
-
 # remove_gsettings_list — Remove every occurrence of a value from a string-array
 # key via lhs-tools.
 # Args: $1 — schema id; $2 — key name; $3 — value to remove.
 remove_gsettings_list() {
   local schema="$1" key="$2" value="$3" current new_value
   current="$(user_gsettings get "$schema" "$key" 2>/dev/null || printf '[]')"
-  new_value="$(HKS_CURRENT="$current" lhs_bin remove "$value")"
+  new_value="$(HKS_CURRENT="$current" lhs_bin remove "$value")" || return 1
   user_gsettings set "$schema" "$key" "$new_value"
 }
 
@@ -85,12 +75,4 @@ set_indexed_keybinding_map() {
     binding="${entry##*:}"
     set_gsettings_strv "$schema" "${key_prefix}${idx}" "$binding"
   done
-}
-
-# update_custom_keybindings — Register a custom media-keys keybinding path in the
-# custom-keybindings list (idempotent).
-# Args: $1 — custom keybinding dconf path.
-update_custom_keybindings() {
-  local path="$1"
-  append_gsettings_list org.gnome.settings-daemon.plugins.media-keys custom-keybindings "$path"
 }
