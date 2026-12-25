@@ -20,10 +20,11 @@
     "hotkey_accelerator.py": "7e982706b3d950e52e9f421fa327a357f3ee6cb9b3e5322577ac2ec78ae07f5f",
     "hotkey_binding.py": "6c61bdf70f4949eef992e7625fd319c243961791c22736740bba8bb37e4e75f5",
     "hotkey_capture.py": "87036b3cc596eb79af945a3af1bd5787c8f8726fedd54ba79c598d212d59f888",
-    "hotkey_capture.sh": "bd8e301eb2557e0f910d5e5037dcb95df0947c00ebf795b3e69fdf5f7fe56ef4",
-    "hotkey_cli.py": "56fe6c2f4cc6b905a58c55baa84d0bbe91028b3392e9abbc793aed77cb53b525",
+    "hotkey_capture.sh": "0177f32633641b51b249089dce9f2f9a625971b3789f006ae4a23dc8a7737874",
+    "hotkey_cli.py": "6220a636f686eb81d940484298c3b89bd01d26c6b8d2b805b96dcd5ea5553de5",
     "hotkey_config.py": "82e26ee3d793443a926cda9bb878511556ede7e7a6bd7894300ee1871e062754",
     "hotkey_evdev.py": "579f79086888b316b012b80f3a3dd983bd0f3aa9ca4c57b38f0d68e2f0dbe6ca",
+    "hotkey_text.sh": "80622d3e22a16c6aa43eab359ab8082a7cd91a430afad28f235e3d50e73980cd",
     "hotkey_tty.py": "286750d8e57b8bb330df191485f6f5646a181b79551bc4c723106134870e8d17",
     "hotkey_vocabulary.py": "d9ba872e5677d0cd7f1f6a3a87c588a9d90477888b08f5f0fbe9fcf3d745b899",
     "installation_config.py": "d1ad54e02b5182d7fc57166579573a54e0852f624f338501339ee2c0780a9f2c",
@@ -40,5 +41,5 @@
   "license": "MIT",
   "schema": 1,
   "source_repository": "https://github.com/mikaeltorni/linux_installation_scripts_functions",
-  "source_revision": "sha256:28c494c7d16ffcbd25d6e77b22ac2bb02ee8e03a3c9676404795280f22cc24b2"
+  "source_revision": "sha256:946507208873002bef50b25769bbc3915bd373d9e817921f8149cbdf1f729b2d"
 }
