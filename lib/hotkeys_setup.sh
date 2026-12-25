@@ -299,7 +299,6 @@ configure_workspace_switch_5() { configure_workspace_switch_binding 5; }
 configure_workspace_switch_6() { configure_workspace_switch_binding 6; }
 configure_workspace_switch_7() { configure_workspace_switch_binding 7; }
 configure_workspace_switch_8() { configure_workspace_switch_binding 8; }
-configure_workspace_switch_9() { configure_workspace_switch_binding 9; }
 
 # configure_workspace_move_modifier — Rebuild all move bindings after the one
 # shared move modifier field changes.
