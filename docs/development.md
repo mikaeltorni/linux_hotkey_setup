@@ -40,7 +40,7 @@ bash -n install.sh lib/hotkeys_setup.sh lib/ctrl_back_tiler.sh lib/gsettings_hel
 - `lib/hotkeys_setup.sh` - shared implementation; each hotkey is captured via the shared `isc_capture_hotkey` engine.
 - `lib/ctrl_back_tiler.sh` - pointing-device selection and window-placement-tiling user-service installation (configurable modifier + mouse-button trigger).
 - `lib/gsettings_helpers.sh` - reusable GSettings list and keybinding helpers sourced by the setup library.
-- `lhs-tools` (Rust, `src/`) - GSettings string-array helper (`append`/`remove`) and the window-placement tiler (`tiler` / `list-pointers`).
+- `lhs-tools` (Rust, `src/`) - GSettings string-array helper (`append`/`remove`), hotkey conflict listing (`conflicts`) and the window-placement tiler (`tiler` / `list-pointers`).
 - `lib/lifecycle.sh` - per-component detect/uninstall functions.
 - `src/tiler.rs` - window-placement-tiling service (modifier + mouse-button half-tiler) and pointer listing.
 - `tests/` - simulation tests.
