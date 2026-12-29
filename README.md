@@ -2,6 +2,8 @@
 
 This repository is part of [Mt_stack](https://github.com/mikaeltorni/mt_stack), a collection of independent Linux setup projects.
 
+`window_placement_tiling` needs `monitor_window_hotkeys` from [Monitor Window Hotkeys](https://github.com/mikaeltorni/linux_monitor_window_hotkeys). MT Stack reuses detected prerequisites and installs and verifies missing ones before applying your selection.
+
 Ubuntu Hotkeys Setup is a configurable GNOME keyboard shortcuts installer for users who want
 custom screenshot, numbered workspace, and window placement bindings.
 Switch to one of eight workspaces, take the current window along, open the screenshot tool, or tile a window with a mouse button. You can keep the defaults or choose your own keys.
