@@ -73,3 +73,18 @@ that chord, the installer hasn't been applied: re-run `bash install.sh`. This
 is a `gsettings` keybinding change, so GNOME Shell picks it up live — no Shell
 reload is needed. Confirm with
 `gsettings get org.gnome.shell.keybindings show-screen-recording-ui` → `@as []`.
+
+## Installer performance
+
+On targeted updates, reuse prerequisites only after their owner's detection
+check confirms they are current. For missing, stale or uncertain results,
+run the relevant setup and verify again. Honor explicit updates and reinstalls.
+Preserve saved chords and keep interactive capture opt-in.
+
+Group compatible Rust targets in one `cargo build --locked` per workspace
+and profile. Show progress and lock waits on stderr. Measure link-time
+optimization costs before changing release settings.
+
+Check clean and repeated installs in isolation. For overlapping builds,
+verify shared cache behavior and final artifacts. Simulate detection and
+build failures to ensure stale outputs cannot signal success.
