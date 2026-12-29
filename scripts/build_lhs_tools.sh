@@ -7,6 +7,7 @@
 #   2. Existing fresh dist/lhs-tools only when cargo is unavailable and sources
 #      are not newer than the binary (offline / no-toolchain fallback).
 #   3. Docker/Podman rust:1.99.1-bookworm image when cargo is missing.
+#   4. Fresh target/release/lhs-tools only without either build tool.
 #
 # Usage:
 #   bash scripts/build_lhs_tools.sh           # build into dist/lhs-tools
@@ -44,6 +45,22 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+# Replace the distributed executable only after a complete copy.
+# Parameters: $1 - built executable path.
+# Returns: zero on successful replacement, one on failure.
+publish_binary() {
+  printf 'publish_binary: source=%s\n' "$1" >&2
+  local staged
+  mkdir -p "$DIST_DIR" || { printf "publish_binary: status=1\n" >&2; return 1; }
+  staged="$(mktemp "$DIST_DIR/.lhs-tools.XXXXXXXX")" || { printf "publish_binary: status=1\n" >&2; return 1; }
+  if ! install -m 0755 "$1" "$staged" || ! mv -fT "$staged" "$DIST_BIN"; then
+    rm -f -- "$staged"
+    printf 'publish_binary: status=1\n' >&2
+    return 1
+  fi
+  printf 'publish_binary: status=0\n' >&2
+}
+
 # Build and install using local Cargo.
 # Parameters: none.
 # Returns: zero on success or a nonzero failure status.
@@ -53,8 +70,7 @@ build_with_cargo() {
   (
     cd "$REPO_ROOT"
     cargo build --release --locked --bin lhs-tools
-    mkdir -p "$DIST_DIR"
-    install -m 0755 "${CARGO_TARGET_DIR:-target}/release/lhs-tools" "$DIST_BIN"
+    publish_binary "${CARGO_TARGET_DIR:-target}/release/lhs-tools"
   )
   local status=$?
   printf 'build_with_cargo: status=%s\n' "$status" >&2
@@ -62,17 +78,13 @@ build_with_cargo() {
 }
 
 # Build and install using a container.
-# Parameters: none.
+# Parameters: $1 - selected container engine.
 # Returns: zero on success or a nonzero failure status.
 build_with_container() {
-  printf '%s\n' "build_with_container: parameters=none" >&2
-  local engine
-  engine="$(container_engine)" || {
-    log "Neither docker nor podman is available for containerized build."
-    return 1
-  }
+  printf 'build_with_container: engine=%s\n' "$1" >&2
+  local engine="$1"
   log "Building with $engine ($RUST_IMAGE)…"
-  mkdir -p "$DIST_DIR" "$REPO_ROOT/target"
+  mkdir -p "$REPO_ROOT/target" || { printf "build_with_container: status=1\n" >&2; return 1; }
   "$engine" run --rm \
     --user "$(id -u):$(id -g)" \
     -e CARGO_HOME=/src/.cargo-container \
@@ -80,8 +92,8 @@ build_with_container() {
     -v "$REPO_ROOT:/src:rw" \
     -w /src \
     "$RUST_IMAGE" \
-    cargo build --release --locked --bin lhs-tools
-  install -m 0755 "$TARGET_BIN" "$DIST_BIN"
+    cargo build --release --locked --bin lhs-tools || { printf "build_with_container: status=1\n" >&2; return 1; }
+  publish_binary "$TARGET_BIN"
   local status=$?
   printf 'build_with_container: status=%s\n' "$status" >&2
   return "$status"
@@ -92,21 +104,21 @@ build_with_container() {
 # Returns: zero on success or a nonzero failure status.
 main() {
   printf '%s\n' "main: parameters=none" >&2
+  local engine newer
   if ensure_cargo_on_path; then
     build_with_cargo
   elif dist_is_fresh; then
     log "Using existing $DIST_BIN (cargo unavailable; sources not newer)"
-  elif build_with_container; then
-    :
+  elif engine="$(container_engine)"; then
+    build_with_container "$engine"
   elif have_binary "$TARGET_BIN"; then
-    if find "$REPO_ROOT/src" "$REPO_ROOT/Cargo.toml" "$REPO_ROOT/Cargo.lock" \
-         -type f -newer "$TARGET_BIN" 2>/dev/null | head -1 | grep -q .; then
-      log "Cannot promote stale $TARGET_BIN (sources are newer; install cargo or docker/podman)."
+    if ! newer="$(find "$REPO_ROOT/src" "$REPO_ROOT/Cargo.toml" "$REPO_ROOT/Cargo.lock" \
+         -type f -newer "$TARGET_BIN" -print -quit)" || [[ -n "$newer" ]]; then
+      log "Cannot verify freshness of $TARGET_BIN. Install cargo or docker/podman."
       exit 1
     fi
     log "WARNING: promoting existing $TARGET_BIN without rebuild (no cargo/container)"
-    mkdir -p "$DIST_DIR"
-    install -m 0755 "$TARGET_BIN" "$DIST_BIN"
+    publish_binary "$TARGET_BIN"
   else
     log "Cannot build lhs-tools: install cargo (rustup or apt install cargo) or docker/podman."
     exit 1
