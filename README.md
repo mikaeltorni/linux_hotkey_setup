@@ -57,6 +57,7 @@ bash install.sh --detect
 - **Tested on:** Ubuntu 24.04.5 LTS (x86_64) with GNOME Shell 46 on X11, in a virtual machine. The screenshot and workspace shortcuts were installed and detected there. Mouse tiling was not tested on it because its virtual mouse has no Back button.
 - A running GNOME session, Bash and Python 3.
 - Cargo, or Docker/Podman when Cargo is missing, to build the small Rust helper.
+  Without either tool, the installer can reuse a current local binary. A failed build or copy stops installation and leaves the previous `dist/lhs-tools` in place.
 - For mouse tiling only: a mouse your user can read, access to `/dev/uinput`, and the extension from [Linux Monitor & Window Hotkeys](https://github.com/mikaeltorni/linux_monitor_window_hotkeys).
 - No accounts or API keys.
 
