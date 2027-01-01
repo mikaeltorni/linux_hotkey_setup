@@ -108,7 +108,11 @@ def test_gsettings_helpers_preserve_array_values_and_optional_keys():
 
 
 def test_workspace_and_screenshot_bindings_are_applied():
-    """Workspace and screenshot helpers should emit the expected GSettings calls."""
+    """Verify the combined workspace and screenshot settings.
+    Parameters: none
+    Returns: None.
+    """
+    print("parameters=none")
     with tempfile.TemporaryDirectory() as td:
         home = Path(td) / "home"
         home.mkdir()
@@ -128,7 +132,6 @@ def test_workspace_and_screenshot_bindings_are_applied():
                     "HKS_OVERVIEW_BINDINGS=('<Super>Tab')",
                     "HKS_WORKSPACE_SWITCH_BINDINGS=('1:<Super>Z' '2:<Super>X')",
                     "WORKSPACE_MOVE_BINDINGS=('1:<Super><Shift>z' '2:<Super><Shift>x')",
-                    "HKS_SUPER_ARROW_MOVE_BINDINGS=('move-to-workspace-left:<Super><Shift>Left')",
                     "source lib/hotkeys_setup.sh",
                     "calls=$TARGET_HOME/gsettings.log",
                     "run_as_target() { \"$@\"; }",
@@ -147,6 +150,7 @@ def test_workspace_and_screenshot_bindings_are_applied():
         )
 
     assert proc.returncode == 0, proc.stderr
+    print("result=None")
 
 
 def test_workspace_behavior_keeps_eight_static_workspaces_and_unbinds_add_keys():
@@ -155,7 +159,10 @@ def test_workspace_behavior_keeps_eight_static_workspaces_and_unbinds_add_keys()
     HKS_WORKSPACE_COUNT is left unset so the library default is the value under
     test. user_gsettings is stubbed; the real set_gsettings_strv writes empty
     arrays through that stub so the log is the actual apply path.
+    Parameters: none
+    Returns: None.
     """
+    print("parameters=none")
     with tempfile.TemporaryDirectory() as td:
         home = Path(td) / "home"
         home.mkdir()
@@ -196,9 +203,9 @@ def test_workspace_behavior_keeps_eight_static_workspaces_and_unbinds_add_keys()
     for index in range(9, 13):
         assert f"set org.gnome.desktop.wm.keybindings switch-to-workspace-{index} []" in log
         assert f"set org.gnome.desktop.wm.keybindings move-to-workspace-{index} []" in log
-    # Super+Shift+Arrow window-move bindings stay assigned, not cleared.
-    assert "set org.gnome.desktop.wm.keybindings move-to-workspace-left []" not in log
-    assert "set org.gnome.desktop.wm.keybindings move-to-workspace-right []" not in log
+    assert "list-recursively org.gnome.desktop.wm.keybindings" in log
+    assert "<Super><Shift>" not in log
+    print("result=None")
 
 
 def test_workspace_hotkeys_expose_typed_fields_and_one_move_modifier():

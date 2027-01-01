@@ -38,13 +38,6 @@ HKS_WORKSPACE_SWITCH_BINDINGS=(
   "7:<Super>E"
   "8:<Super>R"
 )
-HKS_SUPER_ARROW_MOVE_BINDINGS=(
-  "move-to-workspace-left:<Super><Shift>Left"
-  "move-to-workspace-right:<Super><Shift>Right"
-  "move-to-workspace-down:<Super><Shift>Down"
-  "move-to-workspace-up:<Super><Shift>Up"
-)
-
 # Load the shared installer framework + shared install-time helpers (single
 # source of truth in linux_installation_scripts_functions) before sourcing the
 # hotkey libs, which use run_as_target/msg/need_cmd. No vendored copy: resolve a

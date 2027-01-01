@@ -34,8 +34,7 @@ existing unit, and prints a notice if the variable already exists.
 
 `install.sh` sets these shell arrays itself, so exporting them has no effect:
 `HKS_SCREENSHOT_UI_BINDINGS`, `HKS_SCREENSHOT_QUICK_BINDINGS`,
-`HKS_OVERVIEW_BINDINGS`, `HKS_WORKSPACE_SWITCH_BINDINGS` and
-`HKS_SUPER_ARROW_MOVE_BINDINGS`. They can be set only by a script that sources
+`HKS_OVERVIEW_BINDINGS` and `HKS_WORKSPACE_SWITCH_BINDINGS`. They can be set only by a script that sources
 `lib/hotkeys_setup.sh` directly. Use `HKS_SCREENSHOT_HOTKEY` and
 `HKS_WORKSPACE_SWITCH_<n>` with the installer.
 
@@ -45,7 +44,8 @@ The installer sets or clears these system keys:
 
 - `org.gnome.shell.keybindings`: `show-screenshot-ui`, `screenshot` = the bindings above; `toggle-overview` = `<Super>Tab`; `toggle-application-view` and `toggle-quick-settings` cleared.
 - `org.gnome.settings-daemon.plugins.media-keys`: `screenshot`, `screenshot-clip` = `Print`; `show-screen-recording-ui` cleared; the legacy `custom-keybindings/custom-screenshot/` entry is removed.
-- `org.gnome.desktop.wm.keybindings`: `switch-to-workspace-1..8` = Super+Z/X/C/A/Q/W/E/R; `move-to-workspace-1..8` = +Shift; `move-to-workspace-left/right/up/down` = Super+Shift+arrows; `switch/move-to-workspace-last|left|right|up|down` and `switch/move-to-workspace-9..12` cleared.
+- `org.gnome.desktop.wm.keybindings`: `switch-to-workspace-1..8` = Super+Z/X/C/A/Q/W/E/R; `move-to-workspace-1..8` = +Shift; `switch-to-workspace-left/right/up/down`, `switch/move-to-workspace-last` and `switch/move-to-workspace-9..12` cleared.
+- `workspace_behavior` removes only `Super+Shift+Arrow` shortcuts from `move-to-monitor-left/right/up/down` and `move-to-workspace-left/right/up/down`. Detection flags any remaining conflicts. Uninstall leaves these eight bindings as they are to preserve custom shortcuts.
 - `org.gnome.mutter`: `dynamic-workspaces false`, `overlay-key ''`, `workspaces-only-on-primary false`.
 - `org.gnome.desktop.wm.preferences`: `num-workspaces` = `HKS_WORKSPACE_COUNT` (default 8).
 - `org.gnome.desktop.interface`: `enable-animations false`.
