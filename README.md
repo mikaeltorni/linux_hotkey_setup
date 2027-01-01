@@ -46,9 +46,10 @@ bash install.sh --detect
 | Switch to workspace 7 | `Super+E` | `workspace_switch_7` |
 | Switch to workspace 8 | `Super+R` | `workspace_switch_8` |
 | Move the window to workspace 1–8 | The workspace shortcut plus `Shift` | `workspace_move_modifier` |
-| Move the window to the workspace left, right, up or down | `Super+Shift+Arrow` | `workspace_behavior` |
 | Open the overview | `Super+Tab` | `workspace_behavior` |
 | Tile the window to the right half | `Ctrl` + mouse Back button | `window_placement_tiling` |
+
+To free `Super+Shift+Arrow` for Agent Command Center, run `bash install.sh --select workspace_behavior`. This removes the four shortcuts from GNOME’s monitor and workspace movement actions and keeps their other shortcuts. Changes take effect immediately.
 
 `workspace_behavior` also changes how the desktop works: it sets eight fixed workspaces, turns off GNOME animations, and stops a tap on `Super` alone from opening the overview. It removes the shortcuts for the application grid and quick settings. [Every GNOME setting that changes](docs/configuration.md#gnome-settings-the-installer-changes) is listed in the reference.
 

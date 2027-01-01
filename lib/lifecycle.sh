@@ -22,11 +22,19 @@ detect_screenshot() {
   hs_binding_matches org.gnome.shell.keybindings show-screenshot-ui "${HKS_SCREENSHOT_UI_BINDINGS[0]}" &&
     hs_binding_matches org.gnome.shell.keybindings screenshot "${HKS_SCREENSHOT_QUICK_BINDINGS[0]}"
 }
-# detect_workspace_behavior — Return success when the shared static workspace
-# settings are active. Numbered accelerators are detected by their own rows.
+# Verify fixed workspaces and the absence of reserved directional chords.
+# Parameters: none
+# Returns: Zero when workspace behavior is current, one otherwise.
 detect_workspace_behavior() {
-  [[ "$(run_as_target gsettings get org.gnome.mutter dynamic-workspaces 2>/dev/null)" == "false" ]] &&
-    [[ "$(run_as_target gsettings get org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null)" == "$HKS_WORKSPACE_COUNT" ]]
+  printf 'parameters=none\n' >&2
+  local changes status=1
+  if [[ "$(run_as_target gsettings get org.gnome.mutter dynamic-workspaces 2>/dev/null)" == "false" ]] &&
+     [[ "$(run_as_target gsettings get org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null)" == "$HKS_WORKSPACE_COUNT" ]] &&
+     changes="$(workspace_arrow_changes)" && [[ -z "$changes" ]]; then
+    status=0
+  fi
+  printf 'result=%s\n' "$status" >&2
+  return "$status"
 }
 detect_workspace_keys() {
   local index binding
@@ -73,15 +81,14 @@ uninstall_screenshot() {
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot 2>/dev/null || true
   run_as_target gsettings reset org.gnome.settings-daemon.plugins.media-keys screenshot-clip 2>/dev/null || true
 }
+# Reset static settings while retaining custom directional alternatives.
+# Parameters: none
+# Returns: Zero after best-effort resets.
 uninstall_workspace_behavior() {
+  printf 'parameters=none\n' >&2
   msg "Resetting static workspace behavior"
   run_as_target gsettings reset org.gnome.mutter dynamic-workspaces 2>/dev/null || true
   run_as_target gsettings reset org.gnome.desktop.wm.preferences num-workspaces 2>/dev/null || true
-  local entry key
-  for entry in "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]}"; do
-    key="${entry%%:*}"
-    run_as_target gsettings reset org.gnome.desktop.wm.keybindings "$key" 2>/dev/null || true
-  done
   run_as_target gsettings reset org.gnome.shell.keybindings toggle-overview 2>/dev/null || true
   run_as_target gsettings reset org.gnome.shell.keybindings toggle-application-view 2>/dev/null || true
   run_as_target gsettings reset org.gnome.shell.keybindings toggle-quick-settings 2>/dev/null || true
@@ -90,6 +97,7 @@ uninstall_workspace_behavior() {
   run_as_target gsettings reset org.gnome.mutter workspaces-only-on-primary 2>/dev/null || true
   run_as_target gsettings reset org.gnome.shell.app-switcher current-workspace-only 2>/dev/null || true
   run_as_target gsettings reset org.gnome.shell.window-switcher current-workspace-only 2>/dev/null || true
+  printf 'result=0\n' >&2
 }
 # uninstall_workspace_switch_binding INDEX — Reset one switch and its derived
 # move binding without changing any sibling workspace accelerator.

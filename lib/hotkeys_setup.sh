@@ -40,7 +40,6 @@ HKS_SCREENSHOT_UI_BINDINGS=("${HKS_SCREENSHOT_UI_BINDINGS[@]:-<Shift><Super>s}")
 HKS_SCREENSHOT_QUICK_BINDINGS=("${HKS_SCREENSHOT_QUICK_BINDINGS[@]:-Print}")
 HKS_OVERVIEW_BINDINGS=("${HKS_OVERVIEW_BINDINGS[@]:-<Super>Tab}")
 HKS_WORKSPACE_SWITCH_BINDINGS=("${HKS_WORKSPACE_SWITCH_BINDINGS[@]:-1:<Super>Z}" "${HKS_WORKSPACE_SWITCH_BINDINGS[@]:1}")
-HKS_SUPER_ARROW_MOVE_BINDINGS=("${HKS_SUPER_ARROW_MOVE_BINDINGS[@]:-move-to-workspace-left:<Super><Shift>Left}" "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]:1}")
 
 if [ "${#HKS_WORKSPACE_SWITCH_BINDINGS[@]}" -eq 1 ]; then
   HKS_WORKSPACE_SWITCH_BINDINGS=(
@@ -52,15 +51,6 @@ if [ "${#HKS_WORKSPACE_SWITCH_BINDINGS[@]}" -eq 1 ]; then
     "6:<Super>W"
     "7:<Super>E"
     "8:<Super>R"
-  )
-fi
-
-if [ "${#HKS_SUPER_ARROW_MOVE_BINDINGS[@]}" -eq 1 ]; then
-  HKS_SUPER_ARROW_MOVE_BINDINGS=(
-    "move-to-workspace-left:<Super><Shift>Left"
-    "move-to-workspace-right:<Super><Shift>Right"
-    "move-to-workspace-down:<Super><Shift>Down"
-    "move-to-workspace-up:<Super><Shift>Up"
   )
 fi
 
@@ -217,8 +207,7 @@ hotkey_default_for_index() {
 # unbind_workspace_add_keybindings — Clear GNOME keys that create or target a
 # workspace beyond the static set of 8. Relative switch-to-workspace chords
 # append a workspace when dynamic workspaces are on; last/9–12 target slots
-# that no longer exist. Super+Shift+Arrow move-to-workspace-{left,right,up,down}
-# window-move bindings are left alone (applied separately).
+# that no longer exist. Directional window movement is handled separately.
 unbind_workspace_add_keybindings() {
   local key index
   msg "Clearing workspace-add and beyond-8 switch/move keybindings"
@@ -233,10 +222,23 @@ unbind_workspace_add_keybindings() {
   done
 }
 
-# configure_workspace_behavior — Apply settings shared by all numbered
-# workspace bindings without changing any numbered switch/move key. This is a
-# separate component so each numbered key can be selected independently.
+# Compute replacements from one target-session snapshot.
+# Parameters: none
+# Returns: Status of the read and filter, with changed key/value pairs on stdout.
+workspace_arrow_changes() {
+  printf 'parameters=none\n' >&2
+  local snapshot changes
+  snapshot="$(user_gsettings list-recursively org.gnome.desktop.wm.keybindings)" || return 1
+  changes="$(printf '%s' "$snapshot" | python3 "$HOTKEYS_SETUP_LIB_DIR/workspace_arrows.py")" || return 1
+  printf 'result=%s\n' "$changes" >&2
+  printf '%s' "$changes"
+}
+
+# Apply shared desktop settings without touching numbered workspace shortcuts.
+# Parameters: none
+# Returns: Status of the desktop update.
 configure_workspace_behavior() {
+  printf 'parameters=none\n' >&2
   msg "Applying static workspace behavior and navigation keybindings"
   # Migrate the receipt from the former all-in-one component. The live
   # per-action detectors preserve installed state while removing stale metadata.
@@ -251,12 +253,12 @@ configure_workspace_behavior() {
   user_gsettings set org.gnome.desktop.wm.preferences num-workspaces "$HKS_WORKSPACE_COUNT"
   unbind_workspace_add_keybindings
 
-  local entry key binding
-  for entry in "${HKS_SUPER_ARROW_MOVE_BINDINGS[@]}"; do
-    key="${entry%%:*}"
-    binding="${entry##*:}"
-    set_gsettings_strv org.gnome.desktop.wm.keybindings "$key" "$binding"
-  done
+  local changes key bindings
+  changes="$(workspace_arrow_changes)" || return 1
+  while read -r key bindings; do
+    [[ -n "$key" ]] || continue
+    user_gsettings set org.gnome.desktop.wm.keybindings "$key" "$bindings" || return 1
+  done <<< "$changes"
 
   set_gsettings_strv org.gnome.shell.keybindings toggle-overview "${HKS_OVERVIEW_BINDINGS[@]}"
   set_gsettings_strv org.gnome.shell.keybindings toggle-application-view
@@ -265,7 +267,8 @@ configure_workspace_behavior() {
   user_gsettings set org.gnome.desktop.interface enable-animations false
   user_gsettings set org.gnome.mutter workspaces-only-on-primary false
   user_gsettings set org.gnome.shell.app-switcher current-workspace-only true
-  user_gsettings set org.gnome.shell.window-switcher current-workspace-only true
+  user_gsettings set org.gnome.shell.window-switcher current-workspace-only true || return 1
+  printf 'result=0\n' >&2
 }
 
 # configure_workspace_switch_binding INDEX — Apply one typed switch field and
